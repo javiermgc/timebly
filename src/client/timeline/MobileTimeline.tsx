@@ -1,12 +1,15 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { dayBounds, sortedBoxes } from '../../shared/schedule.ts';
 import { formatDuration, hm } from '../../shared/time.ts';
-import type { Task } from '../../shared/types.ts';
+import type { Settings, Task } from '../../shared/types.ts';
 import { Check, IconPlus } from '../components/icons.tsx';
 import { app } from '../lib/app.ts';
 import { useClock } from '../lib/clock.ts';
 import { selectLive, selectTops, useDayTasks, useSettings } from '../lib/hooks.ts';
+import { S } from '../lib/strings.ts';
+import { showToast } from '../lib/toast.ts';
 import { useUi } from '../lib/ui-store.ts';
+import { attachLongPress } from './mobile-drag.ts';
 import { FUSION_RADIUS, fusion, interpolateY, markerColor, nearestRow, timelineEntries } from './now-marker.ts';
 
 /** px per minute: 15 min = 72 px, room for the time line and a two-line title. */
@@ -62,6 +65,93 @@ function placeNow(tl: HTMLElement, tasks: readonly Task[], nowMin: number) {
   st.setProperty('--chh', `${z - a}px`);
 }
 
+type DragPhase = 'drag' | 'hold' | 'collapse';
+interface DragState {
+  id: string;
+  phase: DragPhase;
+  /** Where the row should land on screen (top in px) once re-rendered at `startMin`. */
+  flyTop?: number;
+  startMin?: number;
+}
+
+interface RowCtx {
+  tasks: readonly Task[];
+  settings: Settings;
+  onStart: (id: string) => void;
+  onDrop: (t: Task, startMin: number, hit: Task | undefined, flyTop: number) => void;
+}
+
+function TimelineRow({
+  task: t,
+  compact,
+  live,
+  topIndex,
+  orig,
+  ctx,
+}: {
+  task: Task;
+  compact: boolean;
+  live: boolean;
+  topIndex: number;
+  orig: boolean;
+  ctx: RowCtx;
+}) {
+  const openSheet = useUi((s) => s.openSheet);
+  const ref = useRef<HTMLDivElement>(null);
+  const latest = useRef({ t, ctx });
+  useLayoutEffect(() => {
+    latest.current = { t, ctx };
+  });
+  useEffect(
+    () =>
+      attachLongPress(ref.current!, {
+        getTask: () => latest.current.t,
+        getTasks: () => latest.current.ctx.tasks,
+        getSettings: () => latest.current.ctx.settings,
+        onStart: () => latest.current.ctx.onStart(latest.current.t.id),
+        onDrop: (s, hit, flyTop) => latest.current.ctx.onDrop(latest.current.t, s, hit, flyTop),
+      }),
+    [],
+  );
+  const s = t.startMin!;
+  return (
+    <div
+      ref={ref}
+      className={`row${t.done ? ' dn' : ''}${live ? ' live' : ''}${orig ? ' orig' : ''}`}
+      data-s={s}
+      data-e={s + t.lengthMin}
+      data-id={t.id}
+      style={{ '--c': `var(--${t.color})`, minHeight: `${(compact ? 15 : t.lengthMin) * MPX}px` } as CSSProperties}
+    >
+      <span className="tm">{hm(s)}</span>
+      <span className="rail">
+        <i />
+      </span>
+      <div className="bd">
+        <small>
+          {hm(s)}–{hm(s + t.lengthMin)} · {formatDuration(t.lengthMin)}
+          {topIndex >= 0 && (
+            <>
+              {' · '}
+              <span className="ist">★ Top {topIndex + 1}</span>
+            </>
+          )}
+          {t.carried && ' · ↻ De ayer'}
+          <em className="ah">{live ? ' · Ahora' : ''}</em>
+        </small>
+        <b className="et" onClick={() => openSheet({ kind: 'edit', id: t.id })}>
+          {t.title}
+        </b>
+      </div>
+      <button type="button" className="ck" aria-label="Marcar hecha" aria-pressed={t.done} onClick={() => app.toggleDone(t.id)}>
+        <Check />
+      </button>
+    </div>
+  );
+}
+
+const COLLAPSE_MS = 560;
+
 export function MobileTimeline({ date, expanded = false }: { date: string; expanded?: boolean }) {
   const tasks = useDayTasks(date);
   const settings = useSettings();
@@ -69,6 +159,7 @@ export function MobileTimeline({ date, expanded = false }: { date: string; expan
   const compact = useUi((s) => s.timelineView) === 'compact';
   const openSheet = useUi((s) => s.openSheet);
   const ref = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<DragState | null>(null);
   const isToday = date === today;
   const [a, z] = dayBounds(settings);
   const boxes = sortedBoxes(tasks);
@@ -86,9 +177,49 @@ export function MobileTimeline({ date, expanded = false }: { date: string; expan
     return () => ro.disconnect();
   }, [isToday, tasks, nowMin, compact]);
 
+  const ctx: RowCtx = {
+    tasks,
+    settings,
+    onStart: (id) => setDrag({ id, phase: 'drag' }),
+    onDrop: async (t, startMin, hit, flyTop) => {
+      if (hit) {
+        showToast(S.overlapRevertTask(hit.title));
+        setDrag({ id: t.id, phase: 'hold' });
+      } else if (startMin !== t.startMin) {
+        setDrag({ id: t.id, phase: 'hold', flyTop, startMin });
+        await app.update(t.id, { startMin }, { undoLabel: S.moved(t.title, startMin, t.lengthMin) });
+      } else setDrag({ id: t.id, phase: 'hold', flyTop, startMin });
+    },
+  };
+
+  // After a drop: once the row is rendered at its new time (gaps still open), put it where it was dropped,
+  // then collapse the gaps while keeping it still on screen.
+  useLayoutEffect(() => {
+    if (drag?.phase !== 'hold') return;
+    const row = ref.current?.querySelector<HTMLElement>(`.row[data-id="${drag.id}"]`);
+    if (!row) return setDrag(null);
+    if (drag.startMin != null && Number(row.dataset.s) !== drag.startMin) return; // replica not caught up yet
+    if (drag.flyTop != null) scrollBy(0, row.getBoundingClientRect().top - drag.flyTop);
+    const r0 = row.getBoundingClientRect().top;
+    const t0 = performance.now();
+    // The collapse loop outlives this effect (the phase change re-runs it), so only the first frame is cancellable.
+    const first = requestAnimationFrame(() => {
+      setDrag({ id: drag.id, phase: 'collapse' });
+      const keep = () => {
+        if (row.isConnected) scrollBy(0, row.getBoundingClientRect().top - r0);
+        if (row.isConnected && performance.now() - t0 < COLLAPSE_MS) requestAnimationFrame(keep);
+        else setDrag(null);
+      };
+      keep();
+    });
+    return () => cancelAnimationFrame(first);
+  }, [drag, tasks]);
+
   const off = nowMin < a || nowMin >= z;
   return (
-    <div ref={ref} className={`tl${isToday ? ' tlnow' : ''}${expanded ? ' exp' : ''}${isToday && off ? ' noff' : ''}`}>
+    <div ref={ref} className={`tl${isToday ? ' tlnow' : ''}${expanded || drag?.phase === 'drag' || drag?.phase === 'hold' ? ' exp' : ''}${
+        drag && drag.phase !== 'drag' ? ' settle' : ''
+      }${isToday && off ? ' noff' : ''}`}>
       {entries.map((e) => {
         if (e.kind === 'gap') {
           return (
@@ -114,42 +245,16 @@ export function MobileTimeline({ date, expanded = false }: { date: string; expan
           );
         }
         const t = e.task;
-        const s = t.startMin!;
-        const on = t.id === live?.id;
-        const ti = tops.findIndex((x) => x.id === t.id);
         return (
-          <div
+          <TimelineRow
             key={t.id}
-            className={`row${t.done ? ' dn' : ''}${on ? ' live' : ''}`}
-            data-s={s}
-            data-e={s + t.lengthMin}
-            data-id={t.id}
-            style={{ '--c': `var(--${t.color})`, minHeight: `${(compact ? 15 : t.lengthMin) * MPX}px` } as CSSProperties}
-          >
-            <span className="tm">{hm(s)}</span>
-            <span className="rail">
-              <i />
-            </span>
-            <div className="bd">
-              <small>
-                {hm(s)}–{hm(s + t.lengthMin)} · {formatDuration(t.lengthMin)}
-                {ti >= 0 && (
-                  <>
-                    {' · '}
-                    <span className="ist">★ Top {ti + 1}</span>
-                  </>
-                )}
-                {t.carried && ' · ↻ De ayer'}
-                <em className="ah">{on ? ' · Ahora' : ''}</em>
-              </small>
-              <b className="et" onClick={() => openSheet({ kind: 'edit', id: t.id })}>
-                {t.title}
-              </b>
-            </div>
-            <button type="button" className="ck" aria-label="Marcar hecha" aria-pressed={t.done} onClick={() => app.toggleDone(t.id)}>
-              <Check />
-            </button>
-          </div>
+            task={t}
+            compact={compact}
+            live={t.id === live?.id}
+            topIndex={tops.findIndex((x) => x.id === t.id)}
+            orig={drag?.id === t.id && drag.phase === 'drag'}
+            ctx={ctx}
+          />
         );
       })}
       {isToday && (
