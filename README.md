@@ -1,7 +1,69 @@
 # Timebly
 
-Timebly: app de timeboxing para móvil y escritorio.
+A single-user timeboxing planner for phone and desktop, after the paper "Timebox Planner": each day has a
+**brain dump**, up to **three priorities (Top 3)** and a **timeline of boxes** where tasks get a start time and a
+duration. At the end of the day a **review** moves what is left to the next day's brain dump — only when you
+say so; nothing moves by itself.
 
-## Estado
+- Installable **PWA**, fully usable **offline**.
+- Phone and desktop stay **in sync** (live, via server-sent events); conflicting edits are resolved
+  automatically, with a short notice when something had to give way.
+- UI in Spanish. The design source of truth is the interactive mockup in [`design/timebox-mockups.html`](design/timebox-mockups.html).
+- No accounts: Timebly is meant to run **behind a reverse proxy that handles access** (see
+  [docs/deployment.md](docs/deployment.md)).
 
-- `design/timebox-mockups.html`: mockup interactivo inicial (ábrelo en el navegador).
+## Quick start (Docker)
+
+```sh
+docker compose up -d --build
+# → http://127.0.0.1:8080  (data in the `timebly-data` volume)
+```
+
+Put it behind your reverse proxy with HTTPS before using it from a phone: the PWA install and the service
+worker need HTTPS, and Timebly itself has no login. Details, proxy examples, backups and upgrades are in
+[docs/deployment.md](docs/deployment.md).
+
+## Development
+
+Requires Node.js 22 (the server runs its TypeScript directly with Node's type stripping).
+
+```sh
+npm ci
+npm run dev        # API on :8080 (watch mode) + Vite on :5173 with /api proxied
+```
+
+| Script                               | What it does                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------- |
+| `npm run dev`                        | API server and Vite dev server together                                    |
+| `npm run build`                      | Client bundle and service worker into `dist/client`                        |
+| `npm start`                          | Production server (serves `dist/client` and the API)                       |
+| `npm test`                           | Unit, component and API tests (Vitest)                                     |
+| `npm run test:e2e`                   | Playwright end-to-end tests against a production build (desktop + Pixel 7) |
+| `npm run typecheck` / `npm run lint` | TypeScript and ESLint                                                      |
+| `scripts/docker-smoke.sh`            | Builds the image and checks health, persistence and the non-root user      |
+| `node scripts/generate-icons.mjs`    | Re-renders the PWA icons from `public/favicon.svg`                         |
+
+## How it works
+
+```
+Browser / PWA: React UI ── reads ── Dexie (IndexedDB replica)
+               user actions → ops → applied locally + outbox → SyncEngine ⇄ /api/sync/{push,pull,events}
+Server:        Fastify ── better-sqlite3 (/data/timebly.db)
+```
+
+- Every change is an operation carrying only the changed fields and a hybrid logical clock per field. It is
+  applied to the local replica at once and queued, so the app never waits for the network.
+- Merging is last-writer-wins **per field**: editing different fields of a task on two devices keeps both.
+- After merging, the server checks each touched day with the same rules the client uses (no overlapping boxes,
+  boxes inside the day range, at most three priorities, deletes win over edits). Whatever was already there
+  stands and the late change yields; the device that sent it shows a notice (with "Recuperar" for deletes).
+
+## Project layout
+
+```
+src/shared/   domain rules, time math, HLC, merge and conflict resolution, zod schemas (client + server)
+src/server/   Fastify app, SQLite store and migrations, sync API, SSE hub, CSV export
+src/client/   React app: lib/ (replica, sync engine, actions, stores), components/, timeline/, views/
+tests/        API tests (Vitest) and end-to-end tests (Playwright), including two-device sync
+design/       interactive mockup (UI source of truth)
+```

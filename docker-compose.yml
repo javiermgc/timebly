@@ -1,0 +1,17 @@
+# Example: Timebly behind your reverse proxy. Timebly has no login of its own,
+# so do not publish this port to the internet; let the proxy handle access.
+services:
+  timebly:
+    build: .
+    # image: ghcr.io/<you>/timebly:latest
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8080:8080'
+    environment:
+      LOG_LEVEL: info
+      TRUST_PROXY: 'true'
+    volumes:
+      - timebly-data:/data
+
+volumes:
+  timebly-data:

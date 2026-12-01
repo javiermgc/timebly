@@ -1,0 +1,129 @@
+# Deploying Timebly
+
+Timebly is one container: a Node.js server that serves the web app and its sync API, and stores everything in
+one SQLite file under `/data`.
+
+> **Timebly has no access control of its own.** It trusts every request. Never expose it directly to the
+> internet: run it behind a reverse proxy that authenticates you (basic auth, Authelia, Authentik, an SSO
+> forward-auth, a VPN…), and keep the container port bound to localhost or a private network.
+
+## Run
+
+```sh
+docker compose up -d --build
+```
+
+or without Compose:
+
+```sh
+docker build -t timebly .
+docker run -d --name timebly --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 -v timebly-data:/data timebly
+```
+
+The image runs as the unprivileged `node` user, exposes port 8080, keeps its data in the `/data` volume and has
+a `HEALTHCHECK` on `/healthz`.
+
+## Configuration
+
+| Variable        | Default            | Meaning                                                                   |
+| --------------- | ------------------ | ------------------------------------------------------------------------- |
+| `PORT`          | `8080`             | HTTP port inside the container                                            |
+| `HOST`          | `0.0.0.0`          | Interface to listen on                                                    |
+| `DATABASE_PATH` | `/data/timebly.db` | SQLite database file                                                      |
+| `LOG_LEVEL`     | `info`             | `fatal`, `error`, `warn`, `info`, `debug` or `trace`                      |
+| `TRUST_PROXY`   | `true`             | Trust `X-Forwarded-*` headers from the reverse proxy (`false` to disable) |
+
+## Reverse proxy
+
+Serve Timebly at the root of its own (sub)domain, e.g. `https://timebly.example.com/`, over **HTTPS**: browsers
+only install the PWA and run its service worker on secure origins.
+
+The live sync stream, `GET /api/sync/events`, is a long-lived server-sent events response. The proxy must
+**not buffer it** and must allow it to stay open; Timebly sends a ping every 25 s. If the stream is buffered,
+sync still works (devices also sync on focus, on reconnect and every 60 s), but changes stop appearing on the
+other device within a second.
+
+### Caddy
+
+Caddy streams SSE correctly by default.
+
+```caddy
+timebly.example.com {
+	# Example with Authelia; any forward_auth provider works the same way.
+	forward_auth authelia:9091 {
+		uri /api/verify?rd=https://auth.example.com/
+		copy_headers Remote-User Remote-Groups
+	}
+	reverse_proxy 127.0.0.1:8080
+}
+```
+
+### nginx
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name timebly.example.com;
+    # ssl_certificate / ssl_certificate_key …
+
+    # Example with an auth_request provider (Authelia, Authentik, oauth2-proxy…).
+    location = /internal/auth {
+        internal;
+        proxy_pass http://authelia:9091/api/verify;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
+    }
+
+    location / {
+        auth_request /internal/auth;
+        error_page 401 =302 https://auth.example.com/?rd=$scheme://$http_host$request_uri;
+
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Live sync: no buffering, long-lived connection.
+    location = /api/sync/events {
+        auth_request /internal/auth;
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+    }
+}
+```
+
+When your auth session expires, API calls get redirected to the login page. The app keeps working on the device
+and keeps unsynced changes there; they sync once you log in again in the browser.
+
+## Backups
+
+All data is in `/data/timebly.db` (SQLite in WAL mode). For a consistent copy while Timebly is running, use
+SQLite's online backup, for example from a throwaway container:
+
+```sh
+docker run --rm -v timebly-data:/data -v "$PWD":/backup keinos/sqlite3 \
+  sqlite3 /data/timebly.db ".backup '/backup/timebly-$(date +%F).db'"
+```
+
+Or stop the container and copy the volume's files (`timebly.db`, plus `timebly.db-wal` if present). To restore,
+stop Timebly, put the file back as `/data/timebly.db` (and remove any stale `-wal`/`-shm` files), and start it.
+
+Each device also keeps a full local copy of your tasks; unsynced changes on a device are only lost if that
+browser's site data is wiped before it reconnects.
+
+## Upgrades
+
+```sh
+git pull && docker compose up -d --build
+```
+
+Database migrations run automatically on start. Open apps show "Nueva versión disponible · Actualizar" once the
+new version is deployed; tapping it reloads into the new version.

@@ -67,8 +67,11 @@ export function buildApp(opts: AppOptions): FastifyInstance {
   }
 
   app.setNotFoundHandler((req, reply) => {
-    const wantsHtml = req.method === 'GET' && (req.headers.accept ?? '').includes('text/html');
-    if (opts.staticDir && wantsHtml && !req.url.startsWith('/api/')) {
+    // App routes: anything asking for HTML, or an extension-less path such as "/" (curl, probes).
+    const pathname = req.url.split('?')[0]!;
+    const wantsHtml =
+      req.method === 'GET' && ((req.headers.accept ?? '').includes('text/html') || !path.extname(pathname));
+    if (opts.staticDir && wantsHtml && !pathname.startsWith('/api/') && pathname !== '/healthz') {
       return reply.header('Cache-Control', 'no-cache').sendFile('index.html');
     }
     return reply.code(404).send({ error: 'not_found' });

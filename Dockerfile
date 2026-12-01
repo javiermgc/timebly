@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+
+# --- deps: install everything ---
+FROM node:22-bookworm-slim AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+# better-sqlite3 ships prebuilt binaries for linux x64/arm64 (glibc and musl), so no compiler is needed;
+# --ignore-scripts skips npm's implicit node-gyp rebuild (the only other install script is macOS-only fsevents).
+# Behind a TLS-intercepting proxy, pass its CA: `docker build --secret id=ca,src=/path/to/ca.pem .`
+RUN --mount=type=secret,id=ca,required=false \
+  if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
+  npm ci --ignore-scripts
+
+# --- build: client bundle + service worker, then drop dev dependencies ---
+FROM deps AS build
+COPY . .
+RUN npm run build \
+  && npm prune --omit=dev \
+  && find src -name '*.test.*' -delete \
+  # better-sqlite3: keep only this platform's glibc binary, drop the SQLite sources (~25 MB).
+  && keep="linux-$(node -p process.arch).node" \
+  && find node_modules/better-sqlite3/prebuilds -type f ! -name "$keep" -delete \
+  && rm -rf node_modules/better-sqlite3/deps node_modules/better-sqlite3/src
+
+# --- runtime: Node runs the server's TypeScript directly (native type stripping) ---
+FROM node:22-bookworm-slim AS runtime
+ENV NODE_ENV=production \
+    PORT=8080 \
+    HOST=0.0.0.0 \
+    DATABASE_PATH=/data/timebly.db \
+    LOG_LEVEL=info \
+    TRUST_PROXY=true
+WORKDIR /app
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist/client ./dist/client
+COPY --from=build /app/src/server ./src/server
+COPY --from=build /app/src/shared ./src/shared
+RUN mkdir /data && chown node:node /data
+USER node
+VOLUME /data
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "src/server/index.ts"]

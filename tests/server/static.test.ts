@@ -25,6 +25,14 @@ describe('static serving', () => {
     expect(res.headers['cache-control']).toBe('no-cache');
   });
 
+  it('serves the app shell at / without an HTML Accept header, but not for missing files', async () => {
+    const res = await app.inject({ method: 'GET', url: '/?from=pwa', headers: { accept: '*/*' } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain('<title>Timebly</title>');
+    const missing = await app.inject({ method: 'GET', url: '/assets/missing.js', headers: { accept: '*/*' } });
+    expect(missing.statusCode).toBe(404);
+  });
+
   it('caches hashed assets forever', async () => {
     const res = await app.inject({ method: 'GET', url: '/assets/a-123.js' });
     expect(res.statusCode).toBe(200);
