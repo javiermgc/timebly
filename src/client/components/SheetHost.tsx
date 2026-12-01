@@ -2,6 +2,7 @@ import { useUi } from '../lib/ui-store.ts';
 import { BoxSheet } from './BoxSheet.tsx';
 import { EditTaskSheet } from './EditTaskSheet.tsx';
 import { PendingSheet } from './PendingSheet.tsx';
+import { SettingsSheet } from './SettingsSheet.tsx';
 import { SlotSheet } from './SlotSheet.tsx';
 
 /** Renders the sheet currently open, if any. */
@@ -15,6 +16,8 @@ export function SheetHost() {
       return <BoxSheet key={sheet.id} id={sheet.id} />;
     case 'slot':
       return <SlotSheet key={sheet.startMin} startMin={sheet.startMin} />;
+    case 'settings':
+      return <SettingsSheet />;
     case 'pending':
       return <PendingSheet />;
     default:

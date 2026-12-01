@@ -9,3 +9,4 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--sand)}
 .sync.off i{background:#e5534b}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a.srow{text-decoration:none;box-sizing:border-box}

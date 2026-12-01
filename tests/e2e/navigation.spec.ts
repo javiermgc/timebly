@@ -13,7 +13,7 @@ test('mobile header, week strip and tabs', async ({ page, isMobile }) => {
   await expect(page.locator('.ring span')).toHaveText('2/8');
   await page.getByRole('button', { name: 'Miércoles 2', exact: true }).click();
   await expect(page.locator('.hd small')).toHaveText('Diciembre 2026 · Mañana');
-  await page.getByRole('button', { name: 'Brain dump' }).click();
+  await page.getByRole('button', { name: 'Brain dump', exact: true }).click();
   await expect(page.locator('.hd h2')).toHaveText('Brain dump');
 });
 
