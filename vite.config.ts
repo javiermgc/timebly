@@ -34,6 +34,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//, /^\/healthz/],
         // Data never goes through the SW cache: it lives in IndexedDB.
         runtimeCaching: [],
+        importScripts: ['/sw-push.js'],
       },
     }),
   ],

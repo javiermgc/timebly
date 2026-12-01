@@ -25,6 +25,18 @@ export const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   );
   `,
+  `
+  CREATE TABLE push_subscriptions (
+    endpoint   TEXT PRIMARY KEY,
+    data       TEXT NOT NULL,
+    tz         TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE push_sent (
+    key     TEXT PRIMARY KEY,
+    sent_at TEXT NOT NULL
+  );
+  `,
 ];
 
 export function migrate(db: Db): void {

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { openDb } from '../../src/server/db.ts';
-import { migrate } from '../../src/server/migrations.ts';
+import { MIGRATIONS, migrate } from '../../src/server/migrations.ts';
 import { ServerStore } from '../../src/server/store.ts';
 import { DEFAULT_SETTINGS } from '../../src/shared/types.ts';
 import { record } from '../../src/shared/test-utils.ts';
@@ -15,7 +15,7 @@ describe('ServerStore', () => {
     const db = openDb(':memory:');
     migrate(db);
     migrate(db);
-    expect(db.pragma('user_version', { simple: true })).toBe(1);
+    expect(db.pragma('user_version', { simple: true })).toBe(MIGRATIONS.length);
   });
 
   it('keeps sequence numbers increasing across reopen', () => {

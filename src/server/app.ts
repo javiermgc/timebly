@@ -8,7 +8,9 @@ import {
 } from 'fastify-type-provider-zod';
 import type { Db } from './db.ts';
 import { EventHub } from './events.ts';
+import { PushService, type Sender } from './push.ts';
 import { exportRoutes } from './routes/export.ts';
+import { pushRoutes } from './routes/push.ts';
 import { syncRoutes } from './routes/sync.ts';
 import { ServerStore } from './store.ts';
 
@@ -18,6 +20,8 @@ export interface AppOptions {
   logger?: boolean | { level: string };
   trustProxy?: boolean;
   now?: () => number;
+  /** Web Push: VAPID subject, a sender stub for tests, and whether to run the 30 s notification loop. */
+  push?: { subject?: string; sender?: Sender; schedule?: boolean };
 }
 
 export function buildApp(opts: AppOptions): FastifyInstance {
@@ -28,9 +32,13 @@ export function buildApp(opts: AppOptions): FastifyInstance {
   const store = new ServerStore(opts.db);
   const hub = new EventHub();
   const now = opts.now ?? Date.now;
+  const push = new PushService(store, opts.push);
+  if (opts.push?.schedule) push.start(30_000, (e) => app.log.error(e));
   app.decorate('store', store);
+  app.decorate('push', push);
   app.addHook('onClose', async () => {
     hub.close();
+    push.stop();
   });
 
   app.setErrorHandler((err, _req, reply) => {
@@ -48,6 +56,7 @@ export function buildApp(opts: AppOptions): FastifyInstance {
   });
   app.register(syncRoutes(store, hub, now));
   app.register(exportRoutes(store));
+  app.register(pushRoutes(push));
 
   if (opts.staticDir) {
     const root = path.resolve(opts.staticDir);
@@ -83,5 +92,6 @@ export function buildApp(opts: AppOptions): FastifyInstance {
 declare module 'fastify' {
   interface FastifyInstance {
     store: ServerStore;
+    push: PushService;
   }
 }

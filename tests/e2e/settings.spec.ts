@@ -12,9 +12,9 @@ test('narrowing the day unboxes what no longer fits, with undo', async ({ page }
   const sheet = page.getByRole('dialog');
   const more = sheet.getByRole('button', { name: 'Empieza el día: más' });
   await expect(sheet.locator('.stp output').first()).toHaveText('05:00');
+  // Three quick taps add up even before the first one is saved.
   await more.click();
   await more.click();
-  await expect(sheet.locator('.stp output').first()).toHaveText('07:00');
   await more.click();
   await expect(sheet.locator('.stp output').first()).toHaveText('08:00');
   await expect(page.locator('#toast')).toHaveText(/«Rutina de mañana» queda fuera de 08:00–24:00 y vuelve al brain dump/);

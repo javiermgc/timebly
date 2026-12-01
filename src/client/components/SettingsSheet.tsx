@@ -1,6 +1,9 @@
 import { formatDuration } from '../../shared/time.ts';
 import { PALETTE, type Settings } from '../../shared/types.ts';
-import { app } from '../lib/app.ts';
+import { app, db } from '../lib/app.ts';
+import { disablePush, enablePush } from '../lib/push.ts';
+import { S } from '../lib/strings.ts';
+import { showToast } from '../lib/toast.ts';
 import { useSettings } from '../lib/hooks.ts';
 import { useUi } from '../lib/ui-store.ts';
 import { IconClose } from './icons.tsx';
@@ -29,6 +32,20 @@ function Stepper({ label, value, onStep }: { label: string; value: number; onSte
   );
 }
 
+function Toggle({ label, sub, on, onChange }: { label: string; sub: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" className="srow" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+      <span>
+        <b>{label}</b>
+        <small>{sub}</small>
+      </span>
+      <i className={`tgl${on ? ' on' : ''}`} />
+    </button>
+  );
+}
+
+type NotifyKey = 'notifyBoxStart' | 'reviewReminder';
+
 function Choice<T extends string | number>({
   label,
   options,
@@ -56,12 +73,21 @@ function Choice<T extends string | number>({
   );
 }
 
-/** Settings content; `onChange` receives only the fields that change. */
-export function SettingsBody({ settings: s, onChange }: { settings: Settings; onChange: (f: Partial<Settings>) => void }) {
-  const set = (f: Partial<Settings>) => {
-    const changed = (Object.keys(f) as (keyof Settings)[]).some((k) => f[k] !== s[k]);
-    if (changed) onChange(f);
-  };
+/** A change computed from the latest saved settings (so quick repeated taps add up). */
+export type SettingsUpdate = (current: Settings) => Partial<Settings>;
+
+/** Settings content. */
+export function SettingsBody({
+  settings: s,
+  onChange,
+  onNotify,
+}: {
+  settings: Settings;
+  onChange: (update: SettingsUpdate) => void;
+  /** Turning a notification on needs this device's permission and subscription first. */
+  onNotify: (key: NotifyKey, on: boolean) => void;
+}) {
+  const set = (update: SettingsUpdate) => onChange(update);
   return (
     <>
       <div className="sgrp">
@@ -69,27 +95,43 @@ export function SettingsBody({ settings: s, onChange }: { settings: Settings; on
         <Stepper
           label="Empieza el día"
           value={s.dayStartHour}
-          onStep={(d) => set({ dayStartHour: Math.max(0, Math.min(s.dayEndHour - MIN_SPAN, s.dayStartHour + d)) })}
+          onStep={(d) => set((c) => ({ dayStartHour: Math.max(0, Math.min(c.dayEndHour - MIN_SPAN, c.dayStartHour + d)) }))}
         />
         <Stepper
           label="Termina el día"
           value={s.dayEndHour}
-          onStep={(d) => set({ dayEndHour: Math.max(s.dayStartHour + MIN_SPAN, Math.min(24, s.dayEndHour + d)) })}
+          onStep={(d) => set((c) => ({ dayEndHour: Math.max(c.dayStartHour + MIN_SPAN, Math.min(24, c.dayEndHour + d)) }))}
         />
         <Choice
           label="Duración por defecto"
           options={[30, 45, 60, 90] as const}
           value={s.defaultDuration as 30 | 45 | 60 | 90}
           format={formatDuration}
-          onPick={(v) => set({ defaultDuration: v })}
+          onPick={(v) => set(() => ({ defaultDuration: v }))}
         />
         <Choice
           label="Ajuste al arrastrar"
           options={[5, 15, 30] as const}
           value={s.snap as 5 | 15 | 30}
           format={(v) => `${v} min`}
-          onPick={(v) => set({ snap: v })}
+          onPick={(v) => set(() => ({ snap: v }))}
         />
+      </div>
+      <div className="sgrp">
+        <div className="sgt">Review</div>
+        <Toggle
+          label="Recordatorio de la review"
+          sub={`Cada día a las ${p2(s.reviewHour)}:00`}
+          on={s.reviewReminder}
+          onChange={(on) => onNotify('reviewReminder', on)}
+        />
+        {s.reviewReminder && (
+          <Stepper
+            label="Hora del recordatorio"
+            value={s.reviewHour}
+            onStep={(d) => set((c) => ({ reviewHour: Math.max(0, Math.min(23, c.reviewHour + d)) }))}
+          />
+        )}
       </div>
       <div className="sgrp">
         <div className="sgt">Apariencia</div>
@@ -100,7 +142,7 @@ export function SettingsBody({ settings: s, onChange }: { settings: Settings; on
           format={(v) => (v === 'dark' ? 'Oscuro' : 'Claro')}
           onPick={(v) => {
             document.body.classList.toggle('lt', v === 'light');
-            set({ theme: v });
+            set(() => ({ theme: v }));
           }}
         />
         <div className="srow col">
@@ -111,6 +153,15 @@ export function SettingsBody({ settings: s, onChange }: { settings: Settings; on
             ))}
           </div>
         </div>
+      </div>
+      <div className="sgrp">
+        <div className="sgt">Avisos</div>
+        <Toggle
+          label="Aviso al empezar cada caja"
+          sub="Notificación a la hora de inicio"
+          on={s.notifyBoxStart}
+          onChange={(on) => onNotify('notifyBoxStart', on)}
+        />
       </div>
       <div className="sgrp">
         <div className="sgt">Datos</div>
@@ -127,6 +178,17 @@ export function SettingsBody({ settings: s, onChange }: { settings: Settings; on
   );
 }
 
+/** Settings writes run one after another, each from the latest saved values. */
+let queue: Promise<unknown> = Promise.resolve();
+const enqueue = (job: () => Promise<void>) => (queue = queue.then(job, job));
+
+async function applyUpdate(update: SettingsUpdate): Promise<void> {
+  const current = (await db.getSettings()).values;
+  const f = update(current);
+  const changed = (Object.keys(f) as (keyof Settings)[]).filter((k) => f[k] !== current[k]);
+  if (changed.length) await app.saveSettings(Object.fromEntries(changed.map((k) => [k, f[k]])));
+}
+
 export function SettingsSheet() {
   const settings = useSettings();
   const close = useUi((s) => s.closeSheet);
@@ -138,7 +200,19 @@ export function SettingsSheet() {
           <IconClose />
         </button>
       </div>
-      <SettingsBody settings={settings} onChange={(f) => void app.saveSettings(f)} />
+      <SettingsBody
+        settings={settings}
+        onChange={(update) => void enqueue(() => applyUpdate(update))}
+        onNotify={async (key, on) => {
+          if (on) {
+            const r = await enablePush();
+            if (r !== 'on') return showToast(S.push[r]);
+          }
+          await enqueue(() => applyUpdate(() => ({ [key]: on })));
+          const other = key === 'notifyBoxStart' ? settings.reviewReminder : settings.notifyBoxStart;
+          if (!on && !other) await disablePush();
+        }}
+      />
     </Sheet>
   );
 }

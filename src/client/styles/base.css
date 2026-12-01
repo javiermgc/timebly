@@ -10,3 +10,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sync.off i{background:#e5534b}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 a.srow{text-decoration:none;box-sizing:border-box}
+/* Vaul paints an ::after below the drawer to hide the gap while dragging it up. In a scrolling sheet it ends up
+   on top of the content further down and swallows taps, and our sheets sit on the bottom edge anyway. */
+.sheet[data-vaul-drawer]::after{display:none}

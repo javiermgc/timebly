@@ -6,6 +6,11 @@ const tareas = (n: number) => (n === 1 ? 'tarea' : 'tareas');
 
 export const S = {
   updateReady: 'Nueva versión disponible',
+  push: {
+    unsupported: 'Este navegador no admite avisos. En iPhone, añade Timebly a la pantalla de inicio.',
+    denied: 'Los avisos están bloqueados. Actívalos en los ajustes del navegador.',
+    error: 'No se pudieron activar los avisos. Inténtalo de nuevo.',
+  },
   update: 'Actualizar',
   undo: 'Deshacer',
   restore: 'Recuperar',

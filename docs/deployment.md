@@ -26,13 +26,14 @@ a `HEALTHCHECK` on `/healthz`.
 
 ## Configuration
 
-| Variable        | Default            | Meaning                                                                   |
-| --------------- | ------------------ | ------------------------------------------------------------------------- |
-| `PORT`          | `8080`             | HTTP port inside the container                                            |
-| `HOST`          | `0.0.0.0`          | Interface to listen on                                                    |
-| `DATABASE_PATH` | `/data/timebly.db` | SQLite database file                                                      |
-| `LOG_LEVEL`     | `info`             | `fatal`, `error`, `warn`, `info`, `debug` or `trace`                      |
-| `TRUST_PROXY`   | `true`             | Trust `X-Forwarded-*` headers from the reverse proxy (`false` to disable) |
+| Variable        | Default                                   | Meaning                                                                                                    |
+| --------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `PORT`          | `8080`                                    | HTTP port inside the container                                                                             |
+| `HOST`          | `0.0.0.0`                                 | Interface to listen on                                                                                     |
+| `DATABASE_PATH` | `/data/timebly.db`                        | SQLite database file                                                                                       |
+| `LOG_LEVEL`     | `info`                                    | `fatal`, `error`, `warn`, `info`, `debug` or `trace`                                                       |
+| `VAPID_SUBJECT` | `mailto:timebly@users.noreply.github.com` | Contact sent to push services with notifications; set it to a `mailto:` address or `https://` URL of yours |
+| `TRUST_PROXY`   | `true`                                    | Trust `X-Forwarded-*` headers from the reverse proxy (`false` to disable)                                  |
 
 ## Reverse proxy
 
@@ -102,6 +103,19 @@ server {
 
 When your auth session expires, API calls get redirected to the login page. The app keeps working on the device
 and keeps unsynced changes there; they sync once you log in again in the browser.
+
+## Notifications
+
+"Aviso al empezar cada caja" and "Recordatorio de la review" use Web Push. Nothing to configure: the server
+creates its VAPID key pair on first start and keeps it in the database (so keep `/data` when upgrading, or every
+device has to turn notifications on again). The server checks every 30 seconds what is due, in each device's own
+time zone, and sends it to every device that turned notifications on.
+
+- Notifications need HTTPS and the service worker, so they only work through your proxy, not on plain HTTP.
+- On iPhone and iPad (iOS 16.4 or later), add Timebly to the home screen first and turn notifications on from
+  the installed app.
+- The browser talks to its push service (Google, Mozilla or Apple); the server must be able to reach those
+  hosts over HTTPS.
 
 ## Backups
 

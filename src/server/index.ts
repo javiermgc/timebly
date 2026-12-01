@@ -16,6 +16,7 @@ const app = buildApp({
   staticDir: fs.existsSync(staticDir) ? staticDir : undefined,
   logger: { level: env.LOG_LEVEL ?? 'info' },
   trustProxy: (env.TRUST_PROXY ?? 'true') !== 'false',
+  push: { subject: env.VAPID_SUBJECT, schedule: true },
 });
 
 let closing = false;
