@@ -1,3 +1,5 @@
+import path from 'node:path';
+import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance } from 'fastify';
 import {
   hasZodFastifySchemaValidationErrors,
@@ -6,6 +8,7 @@ import {
 } from 'fastify-type-provider-zod';
 import type { Db } from './db.ts';
 import { EventHub } from './events.ts';
+import { exportRoutes } from './routes/export.ts';
 import { syncRoutes } from './routes/sync.ts';
 import { ServerStore } from './store.ts';
 
@@ -44,6 +47,32 @@ export function buildApp(opts: AppOptions): FastifyInstance {
     return { ok: true };
   });
   app.register(syncRoutes(store, hub, now));
+  app.register(exportRoutes(store));
+
+  if (opts.staticDir) {
+    const root = path.resolve(opts.staticDir);
+    app.register(fastifyStatic, {
+      root,
+      wildcard: false,
+      index: false,
+      cacheControl: false,
+      setHeaders: (reply, file) => {
+        const rel = path.relative(root, file);
+        (reply as unknown as { header: (k: string, v: string) => void }).header(
+          'Cache-Control',
+          rel.startsWith(`assets${path.sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache',
+        );
+      },
+    });
+  }
+
+  app.setNotFoundHandler((req, reply) => {
+    const wantsHtml = req.method === 'GET' && (req.headers.accept ?? '').includes('text/html');
+    if (opts.staticDir && wantsHtml && !req.url.startsWith('/api/')) {
+      return reply.header('Cache-Control', 'no-cache').sendFile('index.html');
+    }
+    return reply.code(404).send({ error: 'not_found' });
+  });
 
   return app;
 }
