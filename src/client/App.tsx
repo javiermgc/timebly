@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Toast } from './components/Toast.tsx';
 import { useSettings } from './lib/hooks.ts';
 import { useIsDesktop } from './lib/layout.ts';
+import { DesktopApp } from './views/DesktopApp.tsx';
+import { MobileApp } from './views/MobileApp.tsx';
 
 /** Applies theme and layout classes on <body> (sheets render in portals outside the app tree). */
 function useBodyClasses(theme: 'dark' | 'light', desktop: boolean) {
@@ -22,7 +24,7 @@ export function App() {
   useBodyClasses(settings.theme, desktop);
   return (
     <>
-      <main>Timebly</main>
+      {desktop ? <DesktopApp /> : <MobileApp />}
       <Toast />
     </>
   );
