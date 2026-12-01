@@ -5,6 +5,8 @@ const lower = (d: string) => dayLabel(d).toLowerCase();
 const tareas = (n: number) => (n === 1 ? 'tarea' : 'tareas');
 
 export const S = {
+  updateReady: 'Nueva versión disponible',
+  update: 'Actualizar',
   undo: 'Deshacer',
   restore: 'Recuperar',
   saved: 'Tarea guardada',

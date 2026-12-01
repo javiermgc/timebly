@@ -10,10 +10,12 @@ import './styles/app.css';
 import { App } from './App.tsx';
 import { startApp } from './lib/app.ts';
 import { startClock } from './lib/clock.ts';
+import { startPwa } from './lib/pwa.ts';
 
 document.body.classList.add('app');
 startClock();
 void startApp();
+startPwa();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
