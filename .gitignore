@@ -23,3 +23,9 @@ CLAUDE.md
 
 # Local planning docs (kept out of the repo)
 docs/superpowers/
+
+# Test output and local data
+coverage/
+test-results/
+playwright-report/
+data/
