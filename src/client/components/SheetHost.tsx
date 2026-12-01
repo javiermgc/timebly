@@ -1,5 +1,7 @@
 import { useUi } from '../lib/ui-store.ts';
+import { BoxSheet } from './BoxSheet.tsx';
 import { EditTaskSheet } from './EditTaskSheet.tsx';
+import { SlotSheet } from './SlotSheet.tsx';
 
 /** Renders the sheet currently open, if any. */
 export function SheetHost() {
@@ -8,6 +10,10 @@ export function SheetHost() {
   switch (sheet.kind) {
     case 'edit':
       return <EditTaskSheet key={sheet.id} id={sheet.id} />;
+    case 'box':
+      return <BoxSheet key={sheet.id} id={sheet.id} />;
+    case 'slot':
+      return <SlotSheet key={sheet.startMin} startMin={sheet.startMin} />;
     default:
       return null;
   }
