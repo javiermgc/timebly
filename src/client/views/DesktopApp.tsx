@@ -1,8 +1,11 @@
 import { useEffect } from 'react';
-import { addDays } from '../../shared/time.ts';
+import { addDays, relativeLabel } from '../../shared/time.ts';
+import { useClock } from '../lib/clock.ts';
 import { AddTaskForm } from '../components/AddTaskForm.tsx';
 import { BrainDump } from '../components/BrainDump.tsx';
 import { DesktopDayHeader } from '../components/DayHeader.tsx';
+import { PendingBanner } from '../components/PendingBanner.tsx';
+import { ReviewPanel } from '../components/ReviewPanel.tsx';
 import { TopThree } from '../components/TopThree.tsx';
 import { useDayTasks } from '../lib/hooks.ts';
 import { DesktopGrid } from '../timeline/DesktopGrid.tsx';
@@ -27,11 +30,13 @@ export function DesktopApp() {
   useDayKeys();
   const selected = useUi((s) => s.selected);
   const tasks = useDayTasks(selected);
+  const today = useClock((s) => s.today);
   return (
     <div className="dk">
       <DesktopDayHeader />
       <div className="dgrid">
         <div className="col">
+          {selected === today && <PendingBanner />}
           <div className="card">
             <h3>
               Top 3<span>Lo que sí o sí</span>
@@ -53,7 +58,14 @@ export function DesktopApp() {
           </h3>
           <DesktopGrid date={selected} />
         </div>
-        <div className="col" />
+        <div className="col">
+          <div className="card">
+            <h3>
+              Review del día<span>{relativeLabel(selected, today)}</span>
+            </h3>
+            <ReviewPanel date={selected} />
+          </div>
+        </div>
       </div>
     </div>
   );

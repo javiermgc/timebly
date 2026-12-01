@@ -1,6 +1,9 @@
 import { AddTaskForm } from '../components/AddTaskForm.tsx';
 import { BrainDump } from '../components/BrainDump.tsx';
 import { DateDropdown, MobileDayHeader } from '../components/DayHeader.tsx';
+import { EmptyDay } from '../components/EmptyDay.tsx';
+import { PendingBanner } from '../components/PendingBanner.tsx';
+import { ReviewPanel } from '../components/ReviewPanel.tsx';
 import { TabBar } from '../components/TabBar.tsx';
 import { TopThree } from '../components/TopThree.tsx';
 import { MobileTimeline } from '../timeline/MobileTimeline.tsx';
@@ -26,16 +29,22 @@ function TimelineToggle() {
 function TodayView() {
   const selected = useUi((s) => s.selected);
   const today = useClock((s) => s.today);
+  const tasks = useDayTasks(selected);
   return (
     <>
       <MobileDayHeader />
-      <section>
-        <h3>
-          Top 3 {selected === today ? 'de hoy' : 'del día'}
-          <span>Lo que sí o sí</span>
-        </h3>
-        <TopThree date={selected} checkable />
-      </section>
+      {selected === today && <PendingBanner />}
+      {tasks.length ? (
+        <section>
+          <h3>
+            Top 3 {selected === today ? 'de hoy' : 'del día'}
+            <span>Lo que sí o sí</span>
+          </h3>
+          <TopThree date={selected} checkable />
+        </section>
+      ) : (
+        <EmptyDay date={selected} />
+      )}
       <section>
         <h3>
           Plan del día
@@ -79,9 +88,12 @@ function DumpView() {
 }
 
 function ReviewView() {
+  const selected = useUi((s) => s.selected);
   return (
     <>
       <DateDropdown title="Review del día" />
+      <p className="sub">Lo que no se hizo pasa al brain dump de mañana, sin hora asignada.</p>
+      <ReviewPanel date={selected} />
     </>
   );
 }

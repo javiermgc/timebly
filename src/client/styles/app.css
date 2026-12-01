@@ -349,7 +349,7 @@ section h3:has(.tlt){align-items:center}
 
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);background:#1f2025;color:#f3f1ee;border:1px solid #33353c;border-radius:16px;padding:10px 12px 10px 16px;font-size:14px;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
 #toast[hidden]{display:none}
-#toast{overflow:hidden}
+#toast{overflow:hidden;pointer-events:auto;z-index:60}
 #toast .tbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ff7a59;transform-origin:left;animation-name:tbar;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes tbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 #toast button{flex:none}
