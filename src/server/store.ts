@@ -97,7 +97,8 @@ export class ServerStore {
       | { data: string; seq: number }
       | undefined;
     const seq = more ? page[page.length - 1]!.seq : this.currentSeq();
-    const settings = settingsRow && settingsRow.seq > since ? (JSON.parse(settingsRow.data) as SettingsRecord) : undefined;
+    const settings =
+      since === 0 ? this.getSettings() : settingsRow && settingsRow.seq > since ? this.getSettings() : undefined;
     return { tasks: page.map(toRecord), ...(settings ? { settings } : {}), seq, more };
   }
 

@@ -60,7 +60,8 @@ describe('ServerStore', () => {
   it('stores settings with defaults and tracks applied ops', () => {
     const s = fresh();
     expect(s.getSettings().values).toEqual(DEFAULT_SETTINGS);
-    expect(s.changedSince(0, 10).settings).toBeUndefined();
+    expect(s.changedSince(0, 10).settings?.values).toEqual(DEFAULT_SETTINGS);
+    expect(s.changedSince(5, 10).settings).toBeUndefined();
     s.putSettings({ values: { ...DEFAULT_SETTINGS, snap: 30 }, clocks: { snap: 'x' } }, s.nextSeq());
     expect(s.getSettings().values.snap).toBe(30);
     expect(s.changedSince(0, 10).settings?.values.snap).toBe(30);
