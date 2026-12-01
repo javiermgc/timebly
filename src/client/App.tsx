@@ -1,3 +1,29 @@
+import { useEffect } from 'react';
+import { Toast } from './components/Toast.tsx';
+import { useSettings } from './lib/hooks.ts';
+import { useIsDesktop } from './lib/layout.ts';
+
+/** Applies theme and layout classes on <body> (sheets render in portals outside the app tree). */
+function useBodyClasses(theme: 'dark' | 'light', desktop: boolean) {
+  useEffect(() => {
+    const b = document.body;
+    b.classList.add('app');
+    b.classList.toggle('lt', theme === 'light');
+    b.classList.toggle('is-desk', desktop);
+    b.classList.toggle('is-mobile', !desktop);
+    const color = getComputedStyle(b).getPropertyValue('--bg').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color || '#111215');
+  }, [theme, desktop]);
+}
+
 export function App() {
-  return <h1>Timebly</h1>;
+  const settings = useSettings();
+  const desktop = useIsDesktop();
+  useBodyClasses(settings.theme, desktop);
+  return (
+    <>
+      <main>Timebly</main>
+      <Toast />
+    </>
+  );
 }
