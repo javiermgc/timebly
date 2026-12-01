@@ -15,9 +15,7 @@ test('works offline after the first visit', async ({ page, context, request }) =
   await seed(request, MOCK_DAY);
   await open(page);
   await expect(page.locator('.tr', { hasText: 'Escribir el post del blog' })).toBeVisible();
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
+  await page.evaluate('navigator.serviceWorker.ready.then(() => true)');
 
   await context.setOffline(true);
   await page.reload();
