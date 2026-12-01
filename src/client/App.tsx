@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { SheetHost } from './components/SheetHost.tsx';
 import { Toast } from './components/Toast.tsx';
 import { useSettings } from './lib/hooks.ts';
 import { useIsDesktop } from './lib/layout.ts';
@@ -25,6 +26,7 @@ export function App() {
   return (
     <>
       {desktop ? <DesktopApp /> : <MobileApp />}
+      <SheetHost />
       <Toast />
     </>
   );
