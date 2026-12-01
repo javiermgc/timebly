@@ -12,7 +12,7 @@ const task = (id: string, title: string, startMin: number | null, lengthMin = 60
   title,
   startMin,
   lengthMin,
-  color: 'acc',
+  color: 'sky',
   done: false,
   top: false,
   carried: false,
