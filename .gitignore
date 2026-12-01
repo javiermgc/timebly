@@ -20,3 +20,6 @@ build/
 # Configuración local de Claude Code
 CLAUDE.md
 .claude/
+
+# Local planning docs (kept out of the repo)
+docs/superpowers/
