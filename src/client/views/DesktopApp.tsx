@@ -5,6 +5,7 @@ import { BrainDump } from '../components/BrainDump.tsx';
 import { DesktopDayHeader } from '../components/DayHeader.tsx';
 import { TopThree } from '../components/TopThree.tsx';
 import { useDayTasks } from '../lib/hooks.ts';
+import { DesktopGrid } from '../timeline/DesktopGrid.tsx';
 import { useUi } from '../lib/ui-store.ts';
 
 /** ←/→ change day (ignored while typing). */
@@ -45,7 +46,13 @@ export function DesktopApp() {
             <BrainDump date={selected} desktop />
           </div>
         </div>
-        <div className="card" />
+        <div className="card">
+          <h3>
+            <b className="nw">Cajas de tiempo</b>
+            <span className="hint">Arrastra para mover · tira del borde inferior para cambiar la duración</span>
+          </h3>
+          <DesktopGrid date={selected} />
+        </div>
         <div className="col" />
       </div>
     </div>
