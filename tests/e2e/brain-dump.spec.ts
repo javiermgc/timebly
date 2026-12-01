@@ -12,6 +12,8 @@ const goDump = async (page: import('@playwright/test').Page, isMobile: boolean) 
 test('add, star with limit, delete and undo', async ({ page, isMobile }) => {
   await open(page);
   await goDump(page, isMobile);
+  // Wait for the first pull, so the local check sees the three seeded priorities.
+  await expect(page.locator('.dw', { hasText: 'Leer 20 páginas' })).toBeVisible();
   const input = page.getByRole('textbox', { name: 'Nueva tarea' });
   await input.fill('Comprar pan');
   await input.press('Enter');

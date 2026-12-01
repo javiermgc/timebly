@@ -3,9 +3,25 @@ import { BrainDump } from '../components/BrainDump.tsx';
 import { DateDropdown, MobileDayHeader } from '../components/DayHeader.tsx';
 import { TabBar } from '../components/TabBar.tsx';
 import { TopThree } from '../components/TopThree.tsx';
+import { MobileTimeline } from '../timeline/MobileTimeline.tsx';
 import { useClock } from '../lib/clock.ts';
 import { useDayTasks } from '../lib/hooks.ts';
 import { useUi } from '../lib/ui-store.ts';
+
+function TimelineToggle() {
+  const view = useUi((s) => s.timelineView);
+  const set = useUi((s) => s.setTimelineView);
+  return (
+    <div className="tlt" role="group" aria-label="Vista del timeline">
+      <button type="button" aria-pressed={view === 'compact'} onClick={() => set('compact')}>
+        Compacta
+      </button>
+      <button type="button" aria-pressed={view !== 'compact'} onClick={() => set('extended')}>
+        Extendida
+      </button>
+    </div>
+  );
+}
 
 function TodayView() {
   const selected = useUi((s) => s.selected);
@@ -19,6 +35,13 @@ function TodayView() {
           <span>Lo que sí o sí</span>
         </h3>
         <TopThree date={selected} checkable />
+      </section>
+      <section>
+        <h3>
+          Plan del día
+          <TimelineToggle />
+        </h3>
+        <MobileTimeline date={selected} />
       </section>
     </>
   );

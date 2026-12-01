@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { SheetHost } from './components/SheetHost.tsx';
 import { Toast } from './components/Toast.tsx';
 import { useSettings } from './lib/hooks.ts';
+import { GooFilter } from './timeline/GooFilter.tsx';
 import { useIsDesktop } from './lib/layout.ts';
 import { DesktopApp } from './views/DesktopApp.tsx';
 import { MobileApp } from './views/MobileApp.tsx';
@@ -28,6 +29,7 @@ export function App() {
       {desktop ? <DesktopApp /> : <MobileApp />}
       <SheetHost />
       <Toast />
+      <GooFilter />
     </>
   );
 }
