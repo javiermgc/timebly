@@ -132,7 +132,7 @@ export function SettingsBody({
         <Choice
           label="Ajuste al arrastrar"
           options={[5, 15, 30] as const}
-          value={s.snap as 5 | 15 | 30}
+          value={s.snap}
           format={(v) => `${v} min`}
           onPick={(v) => set(() => ({ snap: v }))}
         />

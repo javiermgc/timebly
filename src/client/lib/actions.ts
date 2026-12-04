@@ -33,7 +33,7 @@ export interface UpdateOpts {
 }
 
 const pick = (r: TaskRecord, keys: (keyof TaskFields)[]): Fields =>
-  Object.fromEntries(keys.map((k) => [k, r[k]])) as Fields;
+  Object.fromEntries(keys.map((k) => [k, r[k]]));
 
 /** User actions: validate against local state, write ops to the local replica, offer undo. */
 export function createActions(deps: ActionDeps) {
@@ -230,5 +230,3 @@ export function createActions(deps: ActionDeps) {
     },
   };
 }
-
-export type Actions = ReturnType<typeof createActions>;

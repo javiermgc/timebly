@@ -46,7 +46,7 @@ export function useDays(from: string, to: string): Map<string, DaySummary> {
           .map((r) => r.color);
       }
       return map;
-    }, [from, to]) ?? new Map()
+    }, [from, to]) ?? new Map<string, DaySummary>()
   );
 }
 

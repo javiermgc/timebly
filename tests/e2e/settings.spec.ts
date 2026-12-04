@@ -34,7 +34,7 @@ test('export downloads the CSV', async ({ page }) => {
     page.getByRole('link', { name: /Exportar mis datos/ }).click(),
   ]);
   expect(download.suggestedFilename()).toBe('timebly.csv');
-  const text = await readFile((await download.path())!, 'utf8');
+  const text = await readFile(await download.path(), 'utf8');
   expect(text.split('\r\n')[0]).toBe('date,title,start,end,duration_min,done,top,carried');
   await expect(page.getByRole('dialog')).toContainText(/Timebly 1\.0\.0/);
 });

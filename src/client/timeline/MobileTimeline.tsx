@@ -3,6 +3,7 @@ import { dayBounds, sortedBoxes } from '../../shared/schedule.ts';
 import { formatDuration, hm } from '../../shared/time.ts';
 import type { Settings, Task } from '../../shared/types.ts';
 import { Check, IconPlus } from '../components/icons.tsx';
+import { onActivateKey } from '../lib/a11y.ts';
 import { app } from '../lib/app.ts';
 import { useClock } from '../lib/clock.ts';
 import { selectLive, selectTops, useDayTasks, useSettings } from '../lib/hooks.ts';
@@ -155,7 +156,13 @@ function TimelineRow({
           {t.carried && ' · ↻ De ayer'}
           <em className="ah">{live ? ' · Ahora' : ''}</em>
         </small>
-        <b className="et" onClick={() => openSheet({ kind: 'edit', id: t.id })}>
+        <b
+          className="et"
+          role="button"
+          tabIndex={0}
+          onClick={() => openSheet({ kind: 'edit', id: t.id })}
+          onKeyDown={onActivateKey(() => openSheet({ kind: 'edit', id: t.id }))}
+        >
           {t.title}
         </b>
       </div>
@@ -203,13 +210,13 @@ export function MobileTimeline({ date, expanded = false }: { date: string; expan
     tasks,
     settings,
     onStart: (id) => setDrag({ id, phase: 'drag' }),
-    onDrop: async (t, startMin, hit, flyTop) => {
+    onDrop: (t, startMin, hit, flyTop) => {
       if (hit) {
         showToast(S.overlapRevertTask(hit.title));
         setDrag({ id: t.id, phase: 'hold' });
       } else if (startMin !== t.startMin) {
         setDrag({ id: t.id, phase: 'hold', flyTop, startMin });
-        await app.update(t.id, { startMin }, { undoLabel: S.moved(t.title, startMin, t.lengthMin) });
+        void app.update(t.id, { startMin }, { undoLabel: S.moved(t.title, startMin, t.lengthMin) });
       } else setDrag({ id: t.id, phase: 'hold', flyTop, startMin });
     },
   };

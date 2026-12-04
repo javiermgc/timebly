@@ -93,6 +93,9 @@ export function DumpRow({ task: t, desktop }: { task: Task; desktop: boolean }) 
         >
           ★
         </button>
+        {/* Clicking the title is a pointer shortcut for the "Editar" button next to it; when editing, the
+            span is a contentEditable text field with its own keyboard handling. */}
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <span
           ref={title}
           className="tt"

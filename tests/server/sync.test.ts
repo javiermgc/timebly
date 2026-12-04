@@ -16,12 +16,12 @@ const push = async (ops: Op[], clientId = 'phone') => {
   return { status: res.statusCode, body: res.json() };
 };
 const pull = async (since = 0) =>
-  (await app.inject({ method: 'GET', url: `/api/sync/pull?since=${since}` })).json() as {
+  (await app.inject({ method: 'GET', url: `/api/sync/pull?since=${since}` })).json<{
     seq: number;
     tasks: TaskRecord[];
     settings?: { values: Record<string, unknown> };
     more: boolean;
-  };
+  }>();
 const task = async (id: string) => (await pull()).tasks.find((t) => t.id === id)!;
 const t = (ms: number) => hlcAt(NOW - 100_000 + ms);
 

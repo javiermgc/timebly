@@ -18,7 +18,7 @@ afterEach(async () => {
 const serverFetch = (app: FastifyInstance) => {
   const calls: { url: string; body?: { ops: Op[] } }[] = [];
   const f = (async (url: string, init?: RequestInit) => {
-    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    const body = init?.body ? JSON.parse(init.body as string) : undefined;
     calls.push({ url, body });
     const res = await app.inject({ method: (init?.method ?? 'GET') as 'GET', url, payload: body });
     return new Response(res.body, {
@@ -66,7 +66,7 @@ describe('SyncEngine', () => {
     const { db, app, f, calls } = setup();
     const failing = new SyncEngine({
       db,
-      fetch: (async () => Promise.reject(new TypeError('Failed to fetch'))) as typeof fetch,
+      fetch: async () => Promise.reject(new TypeError('Failed to fetch')),
     });
     await failing.init();
     const id = uuid();
