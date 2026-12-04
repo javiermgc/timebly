@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # --- deps: install everything ---
-FROM node:22-bookworm-slim AS deps
+FROM node:25-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 # better-sqlite3 ships prebuilt binaries for linux x64/arm64 (glibc and musl), so no compiler is needed;
@@ -23,7 +23,7 @@ RUN npm run build \
   && rm -rf node_modules/better-sqlite3/deps node_modules/better-sqlite3/src
 
 # --- runtime: Node runs the server's TypeScript directly (native type stripping) ---
-FROM node:22-bookworm-slim AS runtime
+FROM node:25-bookworm-slim AS runtime
 ENV NODE_ENV=production \
     PORT=8080 \
     HOST=0.0.0.0 \
