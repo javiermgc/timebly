@@ -64,8 +64,8 @@ function DumpView() {
     <>
       <DateDropdown title="Brain dump" />
       <p className="sub">
-        Vacía la cabeza aquí. Cuando una tarea recibe su caja, se tacha. Toca una tarea para editarla o deslízala a la
-        izquierda.
+        Vacía la cabeza aquí. Cuando una tarea recibe su caja, se tacha. Toca una tarea para editarla o
+        deslízala a la izquierda.
       </p>
       <AddTaskForm date={selected} />
       <section>

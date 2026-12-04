@@ -1,0 +1,3 @@
+# Same gates as CI, minus e2e and Docker. Skip once with `git push --no-verify`.
+npm run typecheck
+npm run test:coverage

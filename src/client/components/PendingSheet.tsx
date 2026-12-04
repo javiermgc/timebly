@@ -16,7 +16,9 @@ export function PendingSheet() {
       {tasks.length ? (
         <>
           <h4>{pendingTitle(days, today, (d) => (d === 'ayer' ? 'Review de ayer' : `Review d${d}`))}</h4>
-          <p className="mut">Marca lo que hiciste. Lo demás pasa al brain dump de hoy, sin hora, para no descuadrar tus cajas.</p>
+          <p className="mut">
+            Marca lo que hiciste. Lo demás pasa al brain dump de hoy, sin hora, para no descuadrar tus cajas.
+          </p>
           <ul className="ql">
             {tasks.map((t) => (
               <li key={t.id} className="qr" style={{ '--c': `var(--${t.color})` } as React.CSSProperties}>
@@ -24,10 +26,16 @@ export function PendingSheet() {
                 <span className="qt">
                   <b>{t.title}</b>
                   <small>
-                    {relativeLabel(t.date, today)} · {t.startMin != null ? `${hm(t.startMin)}–${hm(t.startMin + t.lengthMin)}` : 'sin caja'}
+                    {relativeLabel(t.date, today)} ·{' '}
+                    {t.startMin != null ? `${hm(t.startMin)}–${hm(t.startMin + t.lengthMin)}` : 'sin caja'}
                   </small>
                 </span>
-                <button type="button" className="ck" aria-label="Marcar hecha" onClick={() => app.pendingDone(t.id)}>
+                <button
+                  type="button"
+                  className="ck"
+                  aria-label="Marcar hecha"
+                  onClick={() => app.pendingDone(t.id)}
+                >
                   <Check />
                 </button>
                 <span className="qb">

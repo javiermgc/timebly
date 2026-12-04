@@ -34,11 +34,23 @@ export function MonthPicker({ selected, today, onSelect }: Props) {
   return (
     <div className="mpp" role="dialog" aria-label="Elegir fecha">
       <div className="mph">
-        <button type="button" className="mpa" aria-label="Año anterior" disabled={y <= Y0} onClick={() => setY(y - 1)}>
+        <button
+          type="button"
+          className="mpa"
+          aria-label="Año anterior"
+          disabled={y <= Y0}
+          onClick={() => setY(y - 1)}
+        >
           ‹
         </button>
         <b className="mpyb">{y}</b>
-        <button type="button" className="mpa" aria-label="Año siguiente" disabled={y >= Y1} onClick={() => setY(y + 1)}>
+        <button
+          type="button"
+          className="mpa"
+          aria-label="Año siguiente"
+          disabled={y >= Y1}
+          onClick={() => setY(y + 1)}
+        >
           ›
         </button>
       </div>
@@ -47,7 +59,9 @@ export function MonthPicker({ selected, today, onSelect }: Props) {
           <button
             key={name}
             type="button"
-            className={[i === m && 'on', i === tx.getMonth() && y === tx.getFullYear() && 'now'].filter(Boolean).join(' ')}
+            className={[i === m && 'on', i === tx.getMonth() && y === tx.getFullYear() && 'now']
+              .filter(Boolean)
+              .join(' ')}
             onClick={() => setM(i)}
           >
             {name}

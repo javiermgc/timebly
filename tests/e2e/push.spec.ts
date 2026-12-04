@@ -6,7 +6,10 @@ test.beforeEach(async ({ request }, info) => {
   await seed(request, MOCK_DAY);
 });
 
-test('turning a notification on subscribes this device; turning both off unsubscribes it', async ({ page, context }) => {
+test('turning a notification on subscribes this device; turning both off unsubscribes it', async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(['notifications']);
   // Headless Chromium has no push service: stand in for the browser's subscription.
   await page.addInitScript(`
@@ -31,14 +34,19 @@ test('turning a notification on subscribes this device; turning both off unsubsc
   await expect(boxes).toHaveAttribute('aria-checked', 'false');
   const put = page.waitForRequest((r) => r.url().endsWith('/api/push/subscription') && r.method() === 'PUT');
   await boxes.click();
-  expect((await put).postDataJSON()).toMatchObject({ subscription: { endpoint: 'https://push.example.com/e2e' }, tz: 'Europe/Madrid' });
+  expect((await put).postDataJSON()).toMatchObject({
+    subscription: { endpoint: 'https://push.example.com/e2e' },
+    tz: 'Europe/Madrid',
+  });
   await expect(boxes).toHaveAttribute('aria-checked', 'true');
 
   // Both off: the device unsubscribes.
   await review.click();
   await expect(review).toHaveAttribute('aria-checked', 'false');
   await expect(sheet.getByText('Hora del recordatorio')).toHaveCount(0);
-  const del = page.waitForRequest((r) => r.url().endsWith('/api/push/subscription') && r.method() === 'DELETE');
+  const del = page.waitForRequest(
+    (r) => r.url().endsWith('/api/push/subscription') && r.method() === 'DELETE',
+  );
   await boxes.click();
   expect((await del).postDataJSON()).toEqual({ endpoint: 'https://push.example.com/e2e' });
 });
@@ -52,6 +60,8 @@ test('a blocked permission explains what to do and leaves the toggle off', async
   await boxes.click(); // on → off (no permission needed)
   await expect(boxes).toHaveAttribute('aria-checked', 'false');
   await boxes.click(); // off → on: denied
-  await expect(page.locator('#toast')).toHaveText('Los avisos están bloqueados. Actívalos en los ajustes del navegador.');
+  await expect(page.locator('#toast')).toHaveText(
+    'Los avisos están bloqueados. Actívalos en los ajustes del navegador.',
+  );
   await expect(boxes).toHaveAttribute('aria-checked', 'false');
 });

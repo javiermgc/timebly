@@ -45,7 +45,9 @@ describe('markerColor', () => {
   const t = { color: 'sky' as const, done: false, date: '2026-12-01', startMin: 600, lengthMin: 60 };
   it('uses the task colour, dimmed when done on mobile', () => {
     expect(markerColor(t, 'mobile', 620)).toBe('var(--sky)');
-    expect(markerColor({ ...t, done: true }, 'mobile', 620)).toBe('color-mix(in srgb,var(--sky) 40%,var(--bg))');
+    expect(markerColor({ ...t, done: true }, 'mobile', 620)).toBe(
+      'color-mix(in srgb,var(--sky) 40%,var(--bg))',
+    );
     expect(markerColor(undefined, 'mobile', 620)).toBe('var(--rail)');
   });
   it('dims past boxes on desktop', () => {
@@ -62,13 +64,10 @@ describe('timelineEntries', () => {
       { startMin: 465, lengthMin: 15 },
       { startMin: 600, lengthMin: 60 },
     ];
-    expect(timelineEntries(boxes, 300, 720).map((e) => (e.kind === 'gap' ? `${e.startMin}-${e.endMin}` : e.task.startMin))).toEqual([
-      '300-420',
-      420,
-      465,
-      '480-600',
-      600,
-      '660-720',
-    ]);
+    expect(
+      timelineEntries(boxes, 300, 720).map((e) =>
+        e.kind === 'gap' ? `${e.startMin}-${e.endMin}` : e.task.startMin,
+      ),
+    ).toEqual(['300-420', 420, 465, '480-600', 600, '660-720']);
   });
 });

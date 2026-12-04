@@ -29,7 +29,11 @@ describe('static serving', () => {
     const res = await app.inject({ method: 'GET', url: '/?from=pwa', headers: { accept: '*/*' } });
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain('<title>Timebly</title>');
-    const missing = await app.inject({ method: 'GET', url: '/assets/missing.js', headers: { accept: '*/*' } });
+    const missing = await app.inject({
+      method: 'GET',
+      url: '/assets/missing.js',
+      headers: { accept: '*/*' },
+    });
     expect(missing.statusCode).toBe(404);
   });
 

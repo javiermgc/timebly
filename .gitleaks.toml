@@ -1,0 +1,13 @@
+title = "timebly gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Known non-secrets"
+paths = ['''package-lock\.json''']
+
+[[allowlists]]
+description = "nginx proxy_pass examples in the deployment guide (host:port read as an API key)"
+regexTarget = "line"
+regexes = ['''^\s*proxy_pass\s+https?://''']

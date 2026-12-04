@@ -22,7 +22,10 @@ test('give a box from the brain dump', async ({ page, isMobile }) => {
 test('custom time that overlaps is refused', async ({ page, isMobile }) => {
   await open(page);
   if (isMobile) await page.locator('.tb').getByRole('button', { name: 'Brain dump' }).click();
-  await page.locator('.dw', { hasText: 'Ordenar el escritorio' }).getByRole('button', { name: 'Dar caja' }).click();
+  await page
+    .locator('.dw', { hasText: 'Ordenar el escritorio' })
+    .getByRole('button', { name: 'Dar caja' })
+    .click();
   const sheet = page.getByRole('dialog');
   await sheet.getByLabel('Hora de inicio').fill('11:30');
   await sheet.getByRole('button', { name: 'Asignar 1 h' }).click();

@@ -18,10 +18,13 @@ afterEach(async () => {
 const serverFetch = (app: FastifyInstance) => {
   const calls: { url: string; body?: { ops: Op[] } }[] = [];
   const f = (async (url: string, init?: RequestInit) => {
-    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    const body = init?.body ? JSON.parse(init.body as string) : undefined;
     calls.push({ url, body });
     const res = await app.inject({ method: (init?.method ?? 'GET') as 'GET', url, payload: body });
-    return new Response(res.body, { status: res.statusCode, headers: { 'content-type': 'application/json' } });
+    return new Response(res.body, {
+      status: res.statusCode,
+      headers: { 'content-type': 'application/json' },
+    });
   }) as unknown as typeof fetch;
   return { f, calls };
 };
@@ -61,7 +64,10 @@ describe('SyncEngine', () => {
 
   it('keeps the outbox across reloads and retries after a network failure', async () => {
     const { db, app, f, calls } = setup();
-    const failing = new SyncEngine({ db, fetch: (async () => Promise.reject(new TypeError('Failed to fetch'))) as typeof fetch });
+    const failing = new SyncEngine({
+      db,
+      fetch: async () => Promise.reject(new TypeError('Failed to fetch')),
+    });
     await failing.init();
     const id = uuid();
     const ops = [createOp(id, { title: 'A' }, failing.tick()), op(id, { done: true }, failing.tick())];
@@ -76,7 +82,9 @@ describe('SyncEngine', () => {
     expect(await db.outbox.count()).toBe(0);
     const pushed = calls.filter((c) => c.url.includes('push')).flatMap((c) => c.body!.ops.map((o) => o.opId));
     expect(pushed).toEqual(ops.map((o) => o.opId));
-    expect((await app.inject({ url: '/api/sync/pull?since=0' })).json().tasks[0]).toMatchObject({ done: true });
+    expect((await app.inject({ url: '/api/sync/pull?since=0' })).json().tasks[0]).toMatchObject({
+      done: true,
+    });
   });
 
   it('merges remote changes field by field with pending local edits', async () => {
@@ -113,7 +121,9 @@ describe('SyncEngine', () => {
     await desk.syncNow();
     const notices: Notice[] = [];
     phone.engine.onNotices((ns) => notices.push(...ns));
-    await phone.db.applyLocal([createOp(b, { title: 'B', startMin: 600, lengthMin: 30 }, phone.engine.tick())]);
+    await phone.db.applyLocal([
+      createOp(b, { title: 'B', startMin: 600, lengthMin: 30 }, phone.engine.tick()),
+    ]);
     await phone.engine.syncNow();
     expect(notices).toEqual([{ kind: 'overlap', taskId: b, title: 'B', conflictWith: a }]);
     expect(await phone.db.tasks.get(b)).toMatchObject({ startMin: null });
@@ -127,7 +137,9 @@ describe('SyncEngine', () => {
   it('resyncs fully when the server rejects an op', async () => {
     const { db, engine } = setup();
     await engine.init();
-    await db.applyLocal([{ opId: uuid(), hlc: engine.tick(), entity: 'settings', fields: { dayEndHour: 10 } }]);
+    await db.applyLocal([
+      { opId: uuid(), hlc: engine.tick(), entity: 'settings', fields: { dayEndHour: 10 } },
+    ]);
     expect((await db.getSettings()).values.dayEndHour).toBe(10);
     await engine.syncNow();
     expect((await db.getSettings()).values.dayEndHour).toBe(24);

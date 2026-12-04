@@ -7,12 +7,22 @@ export const uuid = (i = ++n): string => `00000000-0000-4000-8000-${String(i).pa
 /** A clock at physical time `t` (ms) from node `node`. */
 export const hlcAt = (t: number, node = 'n1', counter = 0): string => Hlc.format(t, counter, node);
 
-export const createOp = (id: string, fields: Partial<TaskFields> & { title: string }, hlc = hlcAt(1)): TaskOp => ({
+export const createOp = (
+  id: string,
+  fields: Partial<TaskFields> & { title: string },
+  hlc = hlcAt(1),
+): TaskOp => ({
   opId: uuid(),
   hlc,
   entity: 'task',
   id,
-  fields: { date: '2026-12-01', lengthMin: 30, color: 'coral', createdAt: '2026-12-01T08:00:00.000Z', ...fields },
+  fields: {
+    date: '2026-12-01',
+    lengthMin: 30,
+    color: 'coral',
+    createdAt: '2026-12-01T08:00:00.000Z',
+    ...fields,
+  },
 });
 
 export const op = (id: string, fields: Partial<TaskFields>, hlc: string): TaskOp => ({

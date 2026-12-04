@@ -12,7 +12,11 @@ const SYNC = { timeout: 2_000 };
 const toast = (page: Page) => page.locator('#toast');
 
 /** Waits until the server holds a change, so the other device's later push really arrives second. */
-async function onServer(page: Page, title: string, check: (t: Record<string, unknown> | undefined) => boolean) {
+async function onServer(
+  page: Page,
+  title: string,
+  check: (t: Record<string, unknown> | undefined) => boolean,
+) {
   await expect
     .poll(async () => {
       const r = await (await page.request.get('/api/sync/pull?since=0')).json();
@@ -46,13 +50,19 @@ test('live update reaches the other device without interaction', async ({ browse
   await desk.page.getByRole('dialog').getByLabel('Hora de inicio').fill('20:00');
   await desk.page.getByRole('dialog').getByRole('button', { name: 'Asignar 1 h' }).click();
   await expect(desk.page.locator('.gb', { hasText: 'Gimnasio' }).locator('small')).toHaveText('20:00–21:00');
-  await expect(phone.page.locator('.tl .row', { hasText: 'Gimnasio' }).locator('small')).toContainText('20:00–21:00', SYNC);
+  await expect(phone.page.locator('.tl .row', { hasText: 'Gimnasio' }).locator('small')).toContainText(
+    '20:00–21:00',
+    SYNC,
+  );
 });
 
 test('offline edits survive a reload and sync on reconnect', async ({ browser }) => {
   const { phone, desk } = await twoDevices(browser);
   await offline(phone);
-  await phone.page.locator('.tr', { hasText: 'Facturas de noviembre' }).getByRole('button', { name: 'Marcar hecha' }).click();
+  await phone.page
+    .locator('.tr', { hasText: 'Facturas de noviembre' })
+    .getByRole('button', { name: 'Marcar hecha' })
+    .click();
   await tab(phone.page, 'Brain dump');
   const input = phone.page.getByRole('textbox', { name: 'Nueva tarea' });
   await input.fill('Comprar pan');
@@ -76,7 +86,10 @@ test('offline edits survive a reload and sync on reconnect', async ({ browser })
 test('same field: the newer edit wins, other fields are kept', async ({ browser }) => {
   const { phone, desk } = await twoDevices(browser);
   await offline(phone);
-  await phone.page.locator('.tr', { hasText: 'Escribir el post del blog' }).getByRole('button', { name: 'Marcar hecha' }).click();
+  await phone.page
+    .locator('.tr', { hasText: 'Escribir el post del blog' })
+    .getByRole('button', { name: 'Marcar hecha' })
+    .click();
   await phone.page.locator('.tr .tt', { hasText: 'Escribir el post del blog' }).click();
   let sheet = phone.page.getByRole('dialog');
   await sheet.getByLabel('Nombre').fill('Móvil');
@@ -105,10 +118,19 @@ test('slot conflict: the box already on the server keeps its slot', async ({ bro
   await onServer(desk.page, 'Renovar el dominio web', (t) => t?.startMin === 990);
 
   await online(phone);
-  await expect(toast(phone.page)).toHaveText('«Leer 20 páginas» ha perdido su hueco, está en el brain dump', SYNC);
-  await expect(phone.page.locator('.dw', { hasText: 'Leer 20 páginas' }).getByRole('button', { name: 'Dar caja' })).toBeVisible();
-  await expect(phone.page.locator('.dw', { hasText: 'Renovar el dominio web' }).locator('.chip')).toContainText('16:30', SYNC);
-  await expect(desk.page.locator('.gb', { hasText: 'Renovar el dominio web' }).locator('small')).toHaveText('16:30–17:00');
+  await expect(toast(phone.page)).toHaveText(
+    '«Leer 20 páginas» ha perdido su hueco, está en el brain dump',
+    SYNC,
+  );
+  await expect(
+    phone.page.locator('.dw', { hasText: 'Leer 20 páginas' }).getByRole('button', { name: 'Dar caja' }),
+  ).toBeVisible();
+  await expect(
+    phone.page.locator('.dw', { hasText: 'Renovar el dominio web' }).locator('.chip'),
+  ).toContainText('16:30', SYNC);
+  await expect(desk.page.locator('.gb', { hasText: 'Renovar el dominio web' }).locator('small')).toHaveText(
+    '16:30–17:00',
+  );
   await expect(desk.page.locator('.gb', { hasText: 'Leer 20 páginas' })).toHaveCount(0);
 });
 
@@ -141,14 +163,26 @@ test('a box outside a range narrowed elsewhere goes back to the brain dump', asy
   for (let i = 0; i < 3; i++) await more.click();
   await expect(desk.page.getByRole('dialog').locator('.stp output').first()).toHaveText('08:00');
   await expect
-    .poll(async () => (await (await desk.page.request.get('/api/sync/pull?since=0')).json()).settings?.values?.dayStartHour)
+    .poll(
+      async () =>
+        (await (await desk.page.request.get('/api/sync/pull?since=0')).json()).settings?.values?.dayStartHour,
+    )
     .toBe(8);
 
   await tab(phone.page, 'Brain dump');
   await boxAt(phone.page, 'Comprar el regalo de Lucía', '06:00', '30 min');
-  await expect(phone.page.locator('.dw', { hasText: 'Comprar el regalo de Lucía' }).locator('.chip')).toContainText('06:00');
+  await expect(
+    phone.page.locator('.dw', { hasText: 'Comprar el regalo de Lucía' }).locator('.chip'),
+  ).toContainText('06:00');
 
   await online(phone);
-  await expect(toast(phone.page)).toHaveText('«Comprar el regalo de Lucía» queda fuera del horario y vuelve al brain dump', SYNC);
-  await expect(phone.page.locator('.dw', { hasText: 'Comprar el regalo de Lucía' }).getByRole('button', { name: 'Dar caja' })).toBeVisible();
+  await expect(toast(phone.page)).toHaveText(
+    '«Comprar el regalo de Lucía» queda fuera del horario y vuelve al brain dump',
+    SYNC,
+  );
+  await expect(
+    phone.page
+      .locator('.dw', { hasText: 'Comprar el regalo de Lucía' })
+      .getByRole('button', { name: 'Dar caja' }),
+  ).toBeVisible();
 });

@@ -54,7 +54,9 @@ export function DesktopApp() {
         <div className="card">
           <h3>
             <b className="nw">Cajas de tiempo</b>
-            <span className="hint">Arrastra para mover · tira del borde inferior para cambiar la duración</span>
+            <span className="hint">
+              Arrastra para mover · tira del borde inferior para cambiar la duración
+            </span>
           </h3>
           <DesktopGrid date={selected} />
         </div>

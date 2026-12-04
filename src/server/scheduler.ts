@@ -22,7 +22,10 @@ export function localNow(now: Date, tz: string): { date: string; minute: number 
       .formatToParts(now)
       .map((p) => [p.type, p.value]),
   );
-  return { date: `${parts.year}-${parts.month}-${parts.day}`, minute: Number(parts.hour) * 60 + Number(parts.minute) };
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    minute: Number(parts.hour) * 60 + Number(parts.minute),
+  };
 }
 
 /** A minute counts as "now" for two minutes, so one missed tick of the 30 s loop does not drop a notification. */
@@ -55,7 +58,11 @@ export function dueNotifications(
   if (settings.reviewReminder && within(minute, settings.reviewHour * 60)) {
     const left = today.filter((t) => !t.done).length;
     if (left > 0) {
-      out.push({ key: `review:${date}`, title: 'Hora de la review', body: `${left} ${left === 1 ? 'tarea' : 'tareas'} sin cerrar` });
+      out.push({
+        key: `review:${date}`,
+        title: 'Hora de la review',
+        body: `${left} ${left === 1 ? 'tarea' : 'tareas'} sin cerrar`,
+      });
     }
   }
   return out.filter((n) => !sent.has(n.key));

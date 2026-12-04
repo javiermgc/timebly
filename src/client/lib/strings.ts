@@ -30,15 +30,18 @@ export const S = {
   noRoom: (end: number) => `No cabe antes de las ${hm(end)}.`,
   outOfRange: (a: number, z: number) => `Elige una hora entre las ${hm(a)} y las ${hm(z)}.`,
   topLimit: 'Ya tienes 3 prioridades. Quita una primero.',
-  rangeOne: (t: string, a: number, z: number) => `«${t}» queda fuera de ${hm(a)}–${hm(z)} y vuelve al brain dump`,
-  rangeMany: (n: number, a: number, z: number) => `${n} cajas quedan fuera de ${hm(a)}–${hm(z)} y vuelven al brain dump`,
+  rangeOne: (t: string, a: number, z: number) =>
+    `«${t}» queda fuera de ${hm(a)}–${hm(z)} y vuelve al brain dump`,
+  rangeMany: (n: number, a: number, z: number) =>
+    `${n} cajas quedan fuera de ${hm(a)}–${hm(z)} y vuelven al brain dump`,
   notice: {
     overlap: (t: string) => `«${t}» ha perdido su hueco, está en el brain dump`,
     top_limit: (t: string) => `«${t}» se queda sin ★: ya había 3 prioridades`,
     out_of_range: (t: string) => `«${t}» queda fuera del horario y vuelve al brain dump`,
     edited_deleted: (t: string) => `«${t}» se eliminó en otro dispositivo`,
   },
-  offline: (n: number) => (n ? `Sin conexión · ${n} ${n === 1 ? 'cambio pendiente' : 'cambios pendientes'}` : 'Sin conexión'),
+  offline: (n: number) =>
+    n ? `Sin conexión · ${n} ${n === 1 ? 'cambio pendiente' : 'cambios pendientes'}` : 'Sin conexión',
   syncing: 'Sincronizando…',
   tareas,
   lower,

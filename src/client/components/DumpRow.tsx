@@ -84,9 +84,18 @@ export function DumpRow({ task: t, desktop }: { task: Task; desktop: boolean }) 
         {...bind()}
         className={`dr${t.startMin != null ? ' bx' : ''}${t.done ? ' dn' : ''}${open ? ' open' : ''}`}
       >
-        <button type="button" className={`st${t.top ? ' on' : ''}`} aria-label="Prioridad" aria-pressed={t.top} onClick={() => app.toggleTop(t.id)}>
+        <button
+          type="button"
+          className={`st${t.top ? ' on' : ''}`}
+          aria-label="Prioridad"
+          aria-pressed={t.top}
+          onClick={() => app.toggleTop(t.id)}
+        >
           ★
         </button>
+        {/* Clicking the title is a pointer shortcut for the "Editar" button next to it; when editing, the
+            span is a contentEditable text field with its own keyboard handling. */}
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <span
           ref={title}
           className="tt"
@@ -113,7 +122,12 @@ export function DumpRow({ task: t, desktop }: { task: Task; desktop: boolean }) 
           {t.title}
           {t.carried && !editing && <em>↻ de ayer</em>}
         </span>
-        <button type="button" className="ed" aria-label="Editar" onClick={() => openSheet({ kind: 'edit', id: t.id })}>
+        <button
+          type="button"
+          className="ed"
+          aria-label="Editar"
+          onClick={() => openSheet({ kind: 'edit', id: t.id })}
+        >
           <IconPencil />
         </button>
         {t.startMin != null ? (

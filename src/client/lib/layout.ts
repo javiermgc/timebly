@@ -9,4 +9,8 @@ const subscribe = (cb: () => void) => {
 };
 
 export const useIsDesktop = (): boolean =>
-  useSyncExternalStore(subscribe, () => matchMedia(DESKTOP_QUERY).matches, () => true);
+  useSyncExternalStore(
+    subscribe,
+    () => matchMedia(DESKTOP_QUERY).matches,
+    () => true,
+  );

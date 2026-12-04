@@ -28,7 +28,10 @@ export interface RowBox {
 }
 
 /** The row closest to `y` (distance 0 when `y` falls inside it). */
-export function nearestRow(rows: readonly RowBox[], y: number): { id: string; distance: number; row: RowBox } | null {
+export function nearestRow(
+  rows: readonly RowBox[],
+  y: number,
+): { id: string; distance: number; row: RowBox } | null {
   let best: { id: string; distance: number; row: RowBox } | null = null;
   for (const r of rows) {
     const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;

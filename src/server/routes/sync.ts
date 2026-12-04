@@ -1,6 +1,5 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { zPullQuery, zPush } from '../../shared/schemas.ts';
-import type { Op } from '../../shared/types.ts';
 import type { EventHub } from '../events.ts';
 import type { ServerStore } from '../store.ts';
 import { applyPush } from '../sync.ts';
@@ -12,7 +11,7 @@ export const syncRoutes =
   async (app) => {
     app.post('/api/sync/push', { schema: { body: zPush } }, async (req) => {
       const before = store.currentSeq();
-      const result = applyPush(store, req.body.ops as Op[], now);
+      const result = applyPush(store, req.body.ops, now);
       if (result.seq !== before) hub.broadcast(result.seq);
       return result;
     });

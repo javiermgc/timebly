@@ -44,7 +44,12 @@ describe('settings merge', () => {
   it('applies per key by clock and merges', () => {
     let s = newSettingsRecord();
     s = applySettingsOp(s, { opId: uuid(), hlc: hlcAt(5), entity: 'settings', fields: { snap: 30 } });
-    s = applySettingsOp(s, { opId: uuid(), hlc: hlcAt(3), entity: 'settings', fields: { snap: 5, theme: 'light' } });
+    s = applySettingsOp(s, {
+      opId: uuid(),
+      hlc: hlcAt(3),
+      entity: 'settings',
+      fields: { snap: 5, theme: 'light' },
+    });
     expect(s.values).toMatchObject({ snap: 30, theme: 'light' });
     const other = applySettingsOp(newSettingsRecord(), {
       opId: uuid(),

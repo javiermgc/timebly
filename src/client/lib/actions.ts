@@ -33,7 +33,7 @@ export interface UpdateOpts {
 }
 
 const pick = (r: TaskRecord, keys: (keyof TaskFields)[]): Fields =>
-  Object.fromEntries(keys.map((k) => [k, r[k]])) as Fields;
+  Object.fromEntries(keys.map((k) => [k, r[k]]));
 
 /** User actions: validate against local state, write ops to the local replica, offer undo. */
 export function createActions(deps: ActionDeps) {
@@ -41,8 +41,15 @@ export function createActions(deps: ActionDeps) {
   const now = deps.now ?? (() => new Date());
   const uuid = deps.uuid ?? (() => crypto.randomUUID());
 
-  const taskOp = (id: string, fields: Fields): TaskOp => ({ opId: uuid(), hlc: tick(), entity: 'task', id, fields });
-  const liveOfDate = async (date: string) => (await db.tasks.where('date').equals(date).toArray()).filter((t) => !t.dropped);
+  const taskOp = (id: string, fields: Fields): TaskOp => ({
+    opId: uuid(),
+    hlc: tick(),
+    entity: 'task',
+    id,
+    fields,
+  });
+  const liveOfDate = async (date: string) =>
+    (await db.tasks.where('date').equals(date).toArray()).filter((t) => !t.dropped);
   const settings = async () => (await db.getSettings()).values;
 
   /** Returns an error message when `next` would break a rule on its day, else null. */
@@ -50,13 +57,25 @@ export function createActions(deps: ActionDeps) {
     const next = { ...current, ...fields };
     if (next.dropped) return null;
     const s = await settings();
-    if (next.startMin != null && (fields.startMin !== undefined || fields.lengthMin !== undefined || fields.date !== undefined)) {
+    if (
+      next.startMin != null &&
+      (fields.startMin !== undefined || fields.lengthMin !== undefined || fields.date !== undefined)
+    ) {
       if (!fitsInDay(next.startMin, next.lengthMin, s)) {
         const [a, z] = dayBounds(s);
-        return fields.lengthMin !== undefined && fields.startMin === undefined ? S.noRoom(z) : S.outOfRange(a, z);
+        return fields.lengthMin !== undefined && fields.startMin === undefined
+          ? S.noRoom(z)
+          : S.outOfRange(a, z);
       }
-      const hit = findOverlap(await liveOfDate(next.date), { id: next.id, startMin: next.startMin, lengthMin: next.lengthMin });
-      if (hit) return fields.lengthMin !== undefined && fields.startMin === undefined ? S.durationOverlap(next.lengthMin, hit.title) : S.overlap(hit.title);
+      const hit = findOverlap(await liveOfDate(next.date), {
+        id: next.id,
+        startMin: next.startMin,
+        lengthMin: next.lengthMin,
+      });
+      if (hit)
+        return fields.lengthMin !== undefined && fields.startMin === undefined
+          ? S.durationOverlap(next.lengthMin, hit.title)
+          : S.overlap(hit.title);
     }
     if (next.top && (fields.top === true || (fields.date !== undefined && current.top))) {
       const tops = (await liveOfDate(next.date)).filter((t) => t.top && t.id !== next.id);
@@ -70,7 +89,10 @@ export function createActions(deps: ActionDeps) {
     schedule();
   };
 
-  async function updateMany(updates: { id: string; fields: Fields }[], opts: UpdateOpts = {}): Promise<boolean> {
+  async function updateMany(
+    updates: { id: string; fields: Fields }[],
+    opts: UpdateOpts = {},
+  ): Promise<boolean> {
     const ops: TaskOp[] = [];
     const undo: { id: string; fields: Fields }[] = [];
     for (const u of updates) {
@@ -88,7 +110,8 @@ export function createActions(deps: ActionDeps) {
     }
     if (!ops.length) return false;
     await write(ops);
-    if (opts.undoLabel) showToast(opts.undoLabel, async () => void (await updateMany(undo, { trusted: true })));
+    if (opts.undoLabel)
+      showToast(opts.undoLabel, async () => void (await updateMany(undo, { trusted: true })));
     return true;
   }
 
@@ -146,7 +169,11 @@ export function createActions(deps: ActionDeps) {
       const rec = await get(id);
       if (!rec) return;
       const next = addDays(rec.date, 1);
-      await update(id, { date: next, startMin: null, top: false }, { trusted: true, undoLabel: S.toTomorrow(rec.title, next) });
+      await update(
+        id,
+        { date: next, startMin: null, top: false },
+        { trusted: true, undoLabel: S.toTomorrow(rec.title, next) },
+      );
     },
 
     async moveUndoneToNextDay(date: string) {
@@ -190,7 +217,8 @@ export function createActions(deps: ActionDeps) {
         const prev = Object.fromEntries(
           (Object.keys(fields) as SettingsKey[]).map((k) => [k, before.values[k]]),
         ) as Partial<Settings>;
-        const msg = outside.length === 1 ? S.rangeOne(outside[0]!.title, a, z) : S.rangeMany(outside.length, a, z);
+        const msg =
+          outside.length === 1 ? S.rangeOne(outside[0]!.title, a, z) : S.rangeMany(outside.length, a, z);
         showToast(msg, async () => {
           await db.applyLocal([
             { opId: uuid(), hlc: tick(), entity: 'settings', fields: prev },
@@ -202,5 +230,3 @@ export function createActions(deps: ActionDeps) {
     },
   };
 }
-
-export type Actions = ReturnType<typeof createActions>;

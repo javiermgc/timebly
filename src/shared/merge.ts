@@ -1,7 +1,6 @@
 import {
   DEFAULT_SETTINGS,
   TASK_FIELDS,
-  type Settings,
   type SettingsKey,
   type SettingsOp,
   type SettingsRecord,
@@ -79,7 +78,7 @@ export function mergeSettings(a: SettingsRecord, b: SettingsRecord): SettingsRec
   const out: SettingsRecord = { values: { ...DEFAULT_SETTINGS }, clocks: {} };
   for (const k of Object.keys(DEFAULT_SETTINGS) as SettingsKey[]) {
     const { v, c } = pick(a.values[k], a.clocks[k], b.values[k], b.clocks[k]);
-    (out.values as unknown as Record<string, unknown>)[k] = v as Settings[SettingsKey];
+    (out.values as unknown as Record<string, unknown>)[k] = v;
     if (c != null) out.clocks[k] = c;
   }
   return out;

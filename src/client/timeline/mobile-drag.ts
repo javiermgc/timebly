@@ -5,7 +5,15 @@ import type { Settings, Task } from '../../shared/types.ts';
 /** Measured timeline pieces, in timeline coordinates, top to bottom. */
 export type AnchorEntry =
   | { kind: 'row'; top: number; bottom: number; start: number; end: number }
-  | { kind: 'gap'; top: number; bottom: number; labelY: number; start: number; end: number; slots: { y: number; min: number }[] };
+  | {
+      kind: 'gap';
+      top: number;
+      bottom: number;
+      labelY: number;
+      start: number;
+      end: number;
+      slots: { y: number; min: number }[];
+    };
 
 /** `[y, minute]` pairs ordered top to bottom (mockup mAnch). */
 export function buildAnchors(entries: readonly AnchorEntry[]): [number, number][] {
@@ -55,7 +63,12 @@ function measure(tl: HTMLElement): [number, number][] {
   const entries: AnchorEntry[] = [];
   for (const el of tl.querySelectorAll<HTMLElement>(':scope > .row:not(.fly), :scope > .gap')) {
     const r = el.getBoundingClientRect();
-    const base = { top: r.top - T, bottom: r.bottom - T, start: Number(el.dataset.s), end: Number(el.dataset.e) };
+    const base = {
+      top: r.top - T,
+      bottom: r.bottom - T,
+      start: Number(el.dataset.s),
+      end: Number(el.dataset.e),
+    };
     if (el.classList.contains('gap')) {
       const q = el.querySelector('.tm')!.getBoundingClientRect();
       const slots = [...el.querySelectorAll<HTMLElement>('.sl2')].map((x) => {
@@ -84,7 +97,15 @@ const STILL_MS = 520;
 /** Long-press a timeline row to drag it; gaps expand into 30-minute slots meanwhile. Returns a cleanup. */
 export function attachLongPress(row: HTMLElement, opts: LongPressOpts): () => void {
   let lp: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
-  let m: { tl: HTMLElement; fly: HTMLElement; grab: number; t0: number; r0: number; s: number; hit: Task | undefined } | null = null;
+  let m: {
+    tl: HTMLElement;
+    fly: HTMLElement;
+    grab: number;
+    t0: number;
+    r0: number;
+    s: number;
+    hit: Task | undefined;
+  } | null = null;
   let last = 0;
   let raf = 0;
 
@@ -98,7 +119,8 @@ export function attachLongPress(row: HTMLElement, opts: LongPressOpts): () => vo
     m.s = Math.max(a, Math.min(z - t.lengthMin, Math.round(yToMin(A, last - m.grab - T) / s.snap) * s.snap));
     m.fly.style.top = `${minToYAnchored(A, m.s)}px`;
     m.fly.querySelector('.tm')!.textContent = hm(m.s);
-    m.fly.querySelector('small')!.textContent = `${hm(m.s)}–${hm(m.s + t.lengthMin)} · ${formatDuration(t.lengthMin)}`;
+    m.fly.querySelector('small')!.textContent =
+      `${hm(m.s)}–${hm(m.s + t.lengthMin)} · ${formatDuration(t.lengthMin)}`;
     m.hit = findOverlap(opts.getTasks(), { id: t.id, startMin: m.s, lengthMin: t.lengthMin });
     m.fly.classList.toggle('bad', !!m.hit);
   };
@@ -133,7 +155,15 @@ export function attachLongPress(row: HTMLElement, opts: LongPressOpts): () => vo
     fly.style.height = `${rr.height}px`;
     fly.style.top = `${row.offsetTop}px`;
     tl.appendChild(fly);
-    m = { tl, fly, grab: lp.y - rr.top, t0: performance.now(), r0: rr.top, s: opts.getTask().startMin ?? 0, hit: undefined };
+    m = {
+      tl,
+      fly,
+      grab: lp.y - rr.top,
+      t0: performance.now(),
+      r0: rr.top,
+      s: opts.getTask().startMin ?? 0,
+      hit: undefined,
+    };
     last = lp.y;
     lp = null;
     navigator.vibrate?.(12);

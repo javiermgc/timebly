@@ -21,7 +21,11 @@ const byPriority =
  * Deterministic resolution of domain-rule violations for the records of one date.
  * What is already there stands; the change that arrives later (`incoming`) yields.
  */
-export function resolveDay(records: TaskRecord[], settings: Settings, incoming: ReadonlySet<string>): Resolution[] {
+export function resolveDay(
+  records: TaskRecord[],
+  settings: Settings,
+  incoming: ReadonlySet<string>,
+): Resolution[] {
   const live = records.filter((r) => !r.dropped);
   const out: Resolution[] = [];
   const unboxed = new Set<string>();
@@ -54,7 +58,11 @@ export function resolveDay(records: TaskRecord[], settings: Settings, incoming: 
 
   const tops = live.filter((r) => r.top).sort(byPriority(incoming, (r) => r.clocks.top ?? ''));
   for (const t of tops.slice(3)) {
-    out.push({ taskId: t.id, fields: { top: false }, notice: { kind: 'top_limit', taskId: t.id, title: t.title } });
+    out.push({
+      taskId: t.id,
+      fields: { top: false },
+      notice: { kind: 'top_limit', taskId: t.id, title: t.title },
+    });
   }
   return out;
 }

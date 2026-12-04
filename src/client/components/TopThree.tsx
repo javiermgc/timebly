@@ -4,6 +4,7 @@ import { useIsDesktop } from '../lib/layout.ts';
 import { useUi } from '../lib/ui-store.ts';
 import { Check } from './icons.tsx';
 import { TimeChip } from './TimeChip.tsx';
+import { onActivateKey } from '../lib/a11y.ts';
 
 export function TopThree({ date, checkable }: { date: string; checkable: boolean }) {
   const tops = selectTops(useDayTasks(date));
@@ -34,12 +35,24 @@ export function TopThree({ date, checkable }: { date: string; checkable: boolean
         return (
           <div key={t.id} className={`tr${t.done ? ' dn' : ''}${checkable ? '' : ' nc'}`}>
             {checkable && (
-              <button type="button" className="ck" aria-label="Marcar hecha" aria-pressed={t.done} onClick={() => app.toggleDone(t.id)}>
+              <button
+                type="button"
+                className="ck"
+                aria-label="Marcar hecha"
+                aria-pressed={t.done}
+                onClick={() => app.toggleDone(t.id)}
+              >
                 <Check />
               </button>
             )}
             <span className="n">{i + 1}</span>
-            <span className="tt et" onClick={() => openSheet({ kind: 'edit', id: t.id })}>
+            <span
+              className="tt et"
+              role="button"
+              tabIndex={0}
+              onClick={() => openSheet({ kind: 'edit', id: t.id })}
+              onKeyDown={onActivateKey(() => openSheet({ kind: 'edit', id: t.id }))}
+            >
               {t.title}
             </span>
             <TimeChip task={t} />

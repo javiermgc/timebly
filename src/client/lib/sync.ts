@@ -215,24 +215,33 @@ export class SyncEngine {
     let since = full ? 0 : ((await this.db.getMeta<number>('lastSeq')) ?? 0);
     for (;;) {
       const page = await this.request<PullResult>(`/api/sync/pull?since=${since}`);
-      await this.db.transaction('rw', [this.db.tasks, this.db.settings, this.db.meta, this.db.outbox], async () => {
-        const pendingIds = full
-          ? new Set((await this.db.outbox.toArray()).flatMap((r) => (r.op.entity === 'task' ? [r.op.id] : [])))
-          : new Set<string>();
-        for (const remote of page.tasks) {
-          for (const c of Object.values(remote.clocks)) if (c) this.hlc.receive(c);
-          const local = await this.db.tasks.get(remote.id);
-          const next = local && !(full && !pendingIds.has(remote.id)) ? mergeRecord(local, remote) : remote;
-          await this.db.tasks.put(next);
-        }
-        if (page.settings) {
-          for (const c of Object.values(page.settings.clocks)) if (c) this.hlc.receive(c);
-          const local = await this.db.getSettings();
-          await this.db.settings.put({ id: 1, ...(full ? page.settings : mergeSettings(local, page.settings)) });
-        }
-        await this.db.setMeta('lastSeq', page.seq);
-        await this.db.setMeta('hlc', this.hlc.current());
-      });
+      await this.db.transaction(
+        'rw',
+        [this.db.tasks, this.db.settings, this.db.meta, this.db.outbox],
+        async () => {
+          const pendingIds = full
+            ? new Set(
+                (await this.db.outbox.toArray()).flatMap((r) => (r.op.entity === 'task' ? [r.op.id] : [])),
+              )
+            : new Set<string>();
+          for (const remote of page.tasks) {
+            for (const c of Object.values(remote.clocks)) if (c) this.hlc.receive(c);
+            const local = await this.db.tasks.get(remote.id);
+            const next = local && !(full && !pendingIds.has(remote.id)) ? mergeRecord(local, remote) : remote;
+            await this.db.tasks.put(next);
+          }
+          if (page.settings) {
+            for (const c of Object.values(page.settings.clocks)) if (c) this.hlc.receive(c);
+            const local = await this.db.getSettings();
+            await this.db.settings.put({
+              id: 1,
+              ...(full ? page.settings : mergeSettings(local, page.settings)),
+            });
+          }
+          await this.db.setMeta('lastSeq', page.seq);
+          await this.db.setMeta('hlc', this.hlc.current());
+        },
+      );
       since = page.seq;
       if (!page.more) return;
     }

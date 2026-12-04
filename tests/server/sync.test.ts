@@ -16,12 +16,12 @@ const push = async (ops: Op[], clientId = 'phone') => {
   return { status: res.statusCode, body: res.json() };
 };
 const pull = async (since = 0) =>
-  (await app.inject({ method: 'GET', url: `/api/sync/pull?since=${since}` })).json() as {
+  (await app.inject({ method: 'GET', url: `/api/sync/pull?since=${since}` })).json<{
     seq: number;
     tasks: TaskRecord[];
     settings?: { values: Record<string, unknown> };
     more: boolean;
-  };
+  }>();
 const task = async (id: string) => (await pull()).tasks.find((t) => t.id === id)!;
 const t = (ms: number) => hlcAt(NOW - 100_000 + ms);
 
@@ -105,7 +105,10 @@ describe('sync API', () => {
       createOp(early, { title: 'Rutina', date: '2026-12-03', startMin: 420, lengthMin: 60 }, t(1)),
       createOp(late, { title: 'Later', date: '2026-12-03', startMin: 540, lengthMin: 60 }, t(1)),
     ]);
-    const r = await push([{ opId: uuid(), hlc: t(3), entity: 'settings', fields: { dayStartHour: 8 } }], 'desk');
+    const r = await push(
+      [{ opId: uuid(), hlc: t(3), entity: 'settings', fields: { dayStartHour: 8 } }],
+      'desk',
+    );
     expect(r.body.notices).toEqual([{ kind: 'out_of_range', taskId: early, title: 'Rutina' }]);
     expect(await task(early)).toMatchObject({ startMin: null });
     expect(await task(late)).toMatchObject({ startMin: 540 });

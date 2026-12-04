@@ -31,7 +31,7 @@ export function attachBoxDrag(el: HTMLElement, opts: Opts): () => void {
     if (!g) return;
     const sc = opts.getScroller();
     const s = opts.getSettings();
-    const total = ((s.dayEndHour - s.dayStartHour) * 60 / 30) * SLOT;
+    const total = (((s.dayEndHour - s.dayStartHour) * 60) / 30) * SLOT;
     const dy = g.cy - g.y + (sc ? sc.scrollTop - g.sc0 : 0);
     let top = g.top;
     let h = g.h;

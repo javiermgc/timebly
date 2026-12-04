@@ -32,7 +32,11 @@ export class PushService {
     const subject = opts.subject ?? 'mailto:timebly@users.noreply.github.com';
     this.send =
       opts.sender ??
-      ((sub, payload) => webpush.sendNotification(sub, payload, { vapidDetails: { subject, publicKey, privateKey }, TTL: 600 }));
+      ((sub, payload) =>
+        webpush.sendNotification(sub, payload, {
+          vapidDetails: { subject, publicKey, privateKey },
+          TTL: 600,
+        }));
   }
 
   subscribe(sub: PushSubscriptionJson, tz: string, now = new Date()): void {
@@ -49,7 +53,9 @@ export class PushService {
   }
 
   subscriptions(): { sub: PushSubscriptionJson; tz: string }[] {
-    return (this.store.db.prepare('SELECT data, tz FROM push_subscriptions').all() as { data: string; tz: string }[]).map((r) => ({
+    return (
+      this.store.db.prepare('SELECT data, tz FROM push_subscriptions').all() as { data: string; tz: string }[]
+    ).map((r) => ({
       sub: JSON.parse(r.data) as PushSubscriptionJson,
       tz: r.tz,
     }));
@@ -66,17 +72,24 @@ export class PushService {
     const all: DueNotification[] = [];
     for (const tz of new Set(subs.map((s) => s.tz))) {
       const { date } = localNow(now, tz);
-      const tasks = this.store.tasksOfDate(date).filter((r) => !r.dropped).map(toTask);
+      const tasks = this.store
+        .tasksOfDate(date)
+        .filter((r) => !r.dropped)
+        .map(toTask);
       const due = dueNotifications(now, tz, tasks, settings, sent);
       for (const n of due) {
         sent.add(n.key);
-        this.store.db.prepare('INSERT OR IGNORE INTO push_sent(key, sent_at) VALUES (?, ?)').run(n.key, now.toISOString());
+        this.store.db
+          .prepare('INSERT OR IGNORE INTO push_sent(key, sent_at) VALUES (?, ?)')
+          .run(n.key, now.toISOString());
         const payload = JSON.stringify({ title: n.title, body: n.body, tag: n.key });
         await Promise.all(subs.filter((s) => s.tz === tz).map((s) => this.deliver(s.sub, payload)));
       }
       all.push(...due);
     }
-    this.store.db.prepare('DELETE FROM push_sent WHERE sent_at < ?').run(new Date(now.getTime() - SENT_RETENTION_MS).toISOString());
+    this.store.db
+      .prepare('DELETE FROM push_sent WHERE sent_at < ?')
+      .run(new Date(now.getTime() - SENT_RETENTION_MS).toISOString());
     return all;
   }
 
