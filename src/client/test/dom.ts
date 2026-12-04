@@ -24,6 +24,7 @@ export function installDom(opts: { desktop: boolean }) {
   vi.stubGlobal('scrollBy', vi.fn());
   vi.stubGlobal('scrollTo', vi.fn());
   Element.prototype.scrollIntoView ??= vi.fn();
+  Element.prototype.scrollBy ??= vi.fn();
   Element.prototype.setPointerCapture ??= vi.fn();
   Element.prototype.releasePointerCapture ??= vi.fn();
   Element.prototype.hasPointerCapture ??= vi.fn(() => false);
