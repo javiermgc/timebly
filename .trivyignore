@@ -1,0 +1,2 @@
+# Accepted Trivy findings. One ID per line, each with a reason and a review date, e.g.:
+# CVE-2099-0000  # not reachable: <why>; review 2027-01-01
