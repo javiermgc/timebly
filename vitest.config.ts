@@ -23,11 +23,10 @@ export default defineConfig({
       reporter: ['text-summary', 'html', 'json-summary', 'json', 'lcov'],
       reportOnFailure: true,
       thresholds: {
-        // Phase A: current baseline, so coverage can only go up. Target: 80/80/80/75.
-        lines: 51,
-        statements: 49,
-        functions: 45,
-        branches: 41,
+        lines: 80,
+        statements: 80,
+        functions: 80,
+        branches: 75,
         'src/shared/**': { lines: 95, statements: 95, functions: 95, branches: 90 },
         'src/server/**': { lines: 85, statements: 85, functions: 85, branches: 75 },
       },
