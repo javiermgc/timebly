@@ -21,7 +21,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --pass-with-no-tests
 
-
   docker:
     runs-on: ubuntu-latest
     steps:

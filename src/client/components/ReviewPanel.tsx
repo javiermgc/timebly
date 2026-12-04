@@ -35,11 +35,23 @@ export function ReviewBody({ date, tasks }: { date: string; tasks: readonly Task
       <div className="rv">
         <div className="card ok">
           <h4>Fue según el plan</h4>
-          <ul>{done.length ? done.map((t) => <Item key={t.id} t={t} />) : <li className="mut">Aún nada. A por la primera.</li>}</ul>
+          <ul>
+            {done.length ? (
+              done.map((t) => <Item key={t.id} t={t} />)
+            ) : (
+              <li className="mut">Aún nada. A por la primera.</li>
+            )}
+          </ul>
         </div>
         <div className="card mv">
           <h4>Pasa a mañana</h4>
-          <ul>{left.length ? left.map((t) => <Item key={t.id} t={t} discard />) : <li className="mut">Nada pendiente.</li>}</ul>
+          <ul>
+            {left.length ? (
+              left.map((t) => <Item key={t.id} t={t} discard />)
+            ) : (
+              <li className="mut">Nada pendiente.</li>
+            )}
+          </ul>
         </div>
       </div>
       {left.length ? (

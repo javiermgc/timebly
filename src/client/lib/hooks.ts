@@ -11,7 +11,11 @@ const EMPTY: Task[] = [];
 export function useDayTasks(date: string): Task[] {
   return (
     useLiveQuery(
-      async () => (await db.tasks.where('date').equals(date).toArray()).filter((r) => !r.dropped).map(toTask).sort(byCreated),
+      async () =>
+        (await db.tasks.where('date').equals(date).toArray())
+          .filter((r) => !r.dropped)
+          .map(toTask)
+          .sort(byCreated),
       [date],
     ) ?? EMPTY
   );
@@ -27,7 +31,9 @@ export function useTask(id: string | undefined): Task | undefined {
 export function useDays(from: string, to: string): Map<string, DaySummary> {
   return (
     useLiveQuery(async () => {
-      const recs = (await db.tasks.where('date').between(from, to, true, true).toArray()).filter((r) => !r.dropped);
+      const recs = (await db.tasks.where('date').between(from, to, true, true).toArray()).filter(
+        (r) => !r.dropped,
+      );
       const map = new Map<string, DaySummary>();
       for (const r of recs) {
         const d = map.get(r.date) ?? { date: r.date, count: 0, dots: [] };
@@ -35,7 +41,9 @@ export function useDays(from: string, to: string): Map<string, DaySummary> {
         map.set(r.date, d);
       }
       for (const d of map.values()) {
-        d.dots = sortedBoxes(recs.filter((r) => r.date === d.date)).slice(0, 3).map((r) => r.color);
+        d.dots = sortedBoxes(recs.filter((r) => r.date === d.date))
+          .slice(0, 3)
+          .map((r) => r.color);
       }
       return map;
     }, [from, to]) ?? new Map()
@@ -50,7 +58,12 @@ export function usePending(today: string): { days: string[]; tasks: Task[] } {
   return (
     useLiveQuery(async () => {
       const recs = (await db.tasks.where('date').below(today).toArray()).filter((r) => !r.dropped && !r.done);
-      const tasks = recs.map(toTask).sort((a, b) => b.date.localeCompare(a.date) || (a.startMin ?? 1e9) - (b.startMin ?? 1e9) || byCreated(a, b));
+      const tasks = recs
+        .map(toTask)
+        .sort(
+          (a, b) =>
+            b.date.localeCompare(a.date) || (a.startMin ?? 1e9) - (b.startMin ?? 1e9) || byCreated(a, b),
+        );
       return { days: unreviewedDays(tasks, today), tasks };
     }, [today]) ?? { days: [], tasks: EMPTY }
   );

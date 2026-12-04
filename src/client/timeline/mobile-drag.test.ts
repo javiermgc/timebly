@@ -3,7 +3,18 @@ import { buildAnchors, minToYAnchored, yToMin, type AnchorEntry } from './mobile
 
 const entries: AnchorEntry[] = [
   { kind: 'row', top: 400, bottom: 688, start: 660, end: 720 },
-  { kind: 'gap', top: 700, bottom: 810, labelY: 720, start: 720, end: 810, slots: [{ y: 750, min: 750 }, { y: 780, min: 780 }] },
+  {
+    kind: 'gap',
+    top: 700,
+    bottom: 810,
+    labelY: 720,
+    start: 720,
+    end: 810,
+    slots: [
+      { y: 750, min: 750 },
+      { y: 780, min: 780 },
+    ],
+  },
 ];
 
 describe('buildAnchors', () => {

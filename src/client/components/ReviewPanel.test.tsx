@@ -20,7 +20,9 @@ const t = (id: string, done: boolean): Task => ({
 
 describe('ReviewBody', () => {
   it('counts done tasks and offers to move the rest', () => {
-    const { container } = render(<ReviewBody date="2026-12-01" tasks={[t('a', true), t('b', true), t('c', false)]} />);
+    const { container } = render(
+      <ReviewBody date="2026-12-01" tasks={[t('a', true), t('b', true), t('c', false)]} />,
+    );
     expect(container.querySelector('.meter p')).toHaveTextContent('2 de 3 tareas hechas');
     expect(screen.getByRole('button', { name: 'Pasar 1 tarea al miércoles 2' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Descartar' })).toHaveLength(1);

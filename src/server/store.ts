@@ -22,12 +22,15 @@ export class ServerStore {
   }
 
   meta(key: string): string | undefined {
-    return (this.db.prepare('SELECT value FROM meta WHERE key = ?').get(key) as { value: string } | undefined)?.value;
+    return (this.db.prepare('SELECT value FROM meta WHERE key = ?').get(key) as { value: string } | undefined)
+      ?.value;
   }
 
   setMeta(key: string, value: string): void {
     this.db
-      .prepare('INSERT INTO meta(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .prepare(
+        'INSERT INTO meta(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      )
       .run(key, value);
   }
 
@@ -66,7 +69,9 @@ export class ServerStore {
   }
 
   tasksOfDate(date: string): TaskRecord[] {
-    return (this.db.prepare('SELECT id, data, seq FROM tasks WHERE date = ?').all(date) as Row[]).map(toRecord);
+    return (this.db.prepare('SELECT id, data, seq FROM tasks WHERE date = ?').all(date) as Row[]).map(
+      toRecord,
+    );
   }
 
   allTasks(): TaskRecord[] {
@@ -94,16 +99,20 @@ export class ServerStore {
     const more = rows.length > limit;
     const page = rows.slice(0, limit);
     const settingsRow = this.db.prepare('SELECT data, seq FROM settings WHERE id = 1').get() as
-      | { data: string; seq: number }
-      | undefined;
+      { data: string; seq: number } | undefined;
     const seq = more ? page[page.length - 1]!.seq : this.currentSeq();
     const settings =
-      since === 0 ? this.getSettings() : settingsRow && settingsRow.seq > since ? this.getSettings() : undefined;
+      since === 0
+        ? this.getSettings()
+        : settingsRow && settingsRow.seq > since
+          ? this.getSettings()
+          : undefined;
     return { tasks: page.map(toRecord), ...(settings ? { settings } : {}), seq, more };
   }
 
   getSettings(): SettingsRecord {
-    const row = this.db.prepare('SELECT data FROM settings WHERE id = 1').get() as { data: string } | undefined;
+    const row = this.db.prepare('SELECT data FROM settings WHERE id = 1').get() as
+      { data: string } | undefined;
     if (!row) return newSettingsRecord();
     const stored = JSON.parse(row.data) as SettingsRecord;
     return { values: { ...newSettingsRecord().values, ...stored.values }, clocks: stored.clocks };
@@ -123,7 +132,9 @@ export class ServerStore {
   }
 
   markApplied(opId: string): void {
-    this.db.prepare('INSERT OR IGNORE INTO applied_ops(op_id, applied_at) VALUES (?, ?)').run(opId, new Date().toISOString());
+    this.db
+      .prepare('INSERT OR IGNORE INTO applied_ops(op_id, applied_at) VALUES (?, ?)')
+      .run(opId, new Date().toISOString());
   }
 
   transaction<T>(fn: () => T): T {

@@ -16,8 +16,8 @@ export function EmptyDay({ date }: { date: string }) {
       </svg>
       <h4>Día en blanco</h4>
       <p>
-        No hay nada planificado para el {dayLabel(date).toLowerCase()}. Vacía la cabeza en el brain dump y luego da caja a lo
-        importante.
+        No hay nada planificado para el {dayLabel(date).toLowerCase()}. Vacía la cabeza en el brain dump y
+        luego da caja a lo importante.
       </p>
       <button
         type="button"

@@ -32,7 +32,17 @@ function Stepper({ label, value, onStep }: { label: string; value: number; onSte
   );
 }
 
-function Toggle({ label, sub, on, onChange }: { label: string; sub: string; on: boolean; onChange: (on: boolean) => void }) {
+function Toggle({
+  label,
+  sub,
+  on,
+  onChange,
+}: {
+  label: string;
+  sub: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
   return (
     <button type="button" className="srow" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
       <span>
@@ -64,7 +74,13 @@ function Choice<T extends string | number>({
       <b>{label}</b>
       <div className="chips">
         {options.map((v) => (
-          <button key={v} type="button" className={`ch${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
+          <button
+            key={v}
+            type="button"
+            className={`ch${value === v ? ' on' : ''}`}
+            aria-pressed={value === v}
+            onClick={() => onPick(v)}
+          >
             {format(v)}
           </button>
         ))}
@@ -95,12 +111,16 @@ export function SettingsBody({
         <Stepper
           label="Empieza el día"
           value={s.dayStartHour}
-          onStep={(d) => set((c) => ({ dayStartHour: Math.max(0, Math.min(c.dayEndHour - MIN_SPAN, c.dayStartHour + d)) }))}
+          onStep={(d) =>
+            set((c) => ({ dayStartHour: Math.max(0, Math.min(c.dayEndHour - MIN_SPAN, c.dayStartHour + d)) }))
+          }
         />
         <Stepper
           label="Termina el día"
           value={s.dayEndHour}
-          onStep={(d) => set((c) => ({ dayEndHour: Math.max(c.dayStartHour + MIN_SPAN, Math.min(24, c.dayEndHour + d)) }))}
+          onStep={(d) =>
+            set((c) => ({ dayEndHour: Math.max(c.dayStartHour + MIN_SPAN, Math.min(24, c.dayEndHour + d)) }))
+          }
         />
         <Choice
           label="Duración por defecto"

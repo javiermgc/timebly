@@ -21,7 +21,12 @@ describe('actions', () => {
     const { db, app, schedule } = setup();
     const a = await app.addTask('2026-12-01', '  Gimnasio ');
     const b = await app.addTask('2026-12-01', 'Leer');
-    expect(await db.tasks.get(a!)).toMatchObject({ title: 'Gimnasio', color: 'coral', lengthMin: 30, startMin: null });
+    expect(await db.tasks.get(a!)).toMatchObject({
+      title: 'Gimnasio',
+      color: 'coral',
+      lengthMin: 30,
+      startMin: null,
+    });
     expect((await db.tasks.get(b!))?.color).toBe('sky');
     expect(await app.addTask('2026-12-01', '   ')).toBeNull();
     expect(schedule).toHaveBeenCalled();
@@ -81,7 +86,12 @@ describe('actions', () => {
     const a = (await app.addTask('2026-12-01', 'Facturas'))!;
     await app.update(a, { startMin: 600, top: true });
     await app.moveToTomorrow(a);
-    expect(await db.tasks.get(a)).toMatchObject({ date: '2026-12-02', startMin: null, top: false, carried: false });
+    expect(await db.tasks.get(a)).toMatchObject({
+      date: '2026-12-02',
+      startMin: null,
+      top: false,
+      carried: false,
+    });
     expect(toast()?.message).toBe('«Facturas» pasa al miércoles 2');
     await toast()!.action!.run();
     expect(await db.tasks.get(a)).toMatchObject({ date: '2026-12-01', startMin: 600, top: true });

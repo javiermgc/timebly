@@ -47,7 +47,14 @@ export async function seed(request: APIRequestContext, tasks: SeedTask[]): Promi
 /** Mockup-like day used by several tests. */
 export const MOCK_DAY: SeedTask[] = [
   { title: 'Rutina de mañana', startMin: 420, lengthMin: 30, color: 'sage', done: true },
-  { title: 'Propuesta para el cliente Lumen', startMin: 480, lengthMin: 90, color: 'coral', done: true, top: true },
+  {
+    title: 'Propuesta para el cliente Lumen',
+    startMin: 480,
+    lengthMin: 90,
+    color: 'coral',
+    done: true,
+    top: true,
+  },
   { title: 'Revisión de diseño con el equipo', startMin: 600, lengthMin: 60, color: 'sky' },
   { title: 'Escribir el post del blog', startMin: 660, lengthMin: 60, color: 'lilac', top: true },
   { title: 'Comer sin pantallas', startMin: 810, lengthMin: 60, color: 'sand' },

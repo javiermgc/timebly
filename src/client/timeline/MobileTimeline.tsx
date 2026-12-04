@@ -10,7 +10,14 @@ import { S } from '../lib/strings.ts';
 import { showToast } from '../lib/toast.ts';
 import { useUi } from '../lib/ui-store.ts';
 import { attachLongPress } from './mobile-drag.ts';
-import { FUSION_RADIUS, fusion, interpolateY, markerColor, nearestRow, timelineEntries } from './now-marker.ts';
+import {
+  FUSION_RADIUS,
+  fusion,
+  interpolateY,
+  markerColor,
+  nearestRow,
+  timelineEntries,
+} from './now-marker.ts';
 
 /** px per minute: 15 min = 72 px, room for the time line and a two-line title. */
 export const MPX = 4.8;
@@ -59,7 +66,14 @@ function placeNow(tl: HTMLElement, tasks: readonly Task[], nowMin: number) {
   const ah = Math.min(26, z - a - 2);
   st.setProperty('--ay', `${Math.max(a + ah / 2, Math.min(z - ah / 2, y))}px`);
   st.setProperty('--ah', `${ah}px`);
-  st.setProperty('--ac', markerColor(tasks.find((t) => t.id === best.id), 'mobile', nowMin));
+  st.setProperty(
+    '--ac',
+    markerColor(
+      tasks.find((t) => t.id === best.id),
+      'mobile',
+      nowMin,
+    ),
+  );
   st.setProperty('--ce', fusion(best.distance, FUSION_RADIUS).toFixed(3));
   st.setProperty('--cy', `${a}px`);
   st.setProperty('--chh', `${z - a}px`);
@@ -121,7 +135,9 @@ function TimelineRow({
       data-s={s}
       data-e={s + t.lengthMin}
       data-id={t.id}
-      style={{ '--c': `var(--${t.color})`, minHeight: `${(compact ? 15 : t.lengthMin) * MPX}px` } as CSSProperties}
+      style={
+        { '--c': `var(--${t.color})`, minHeight: `${(compact ? 15 : t.lengthMin) * MPX}px` } as CSSProperties
+      }
     >
       <span className="tm">{hm(s)}</span>
       <span className="rail">
@@ -143,7 +159,13 @@ function TimelineRow({
           {t.title}
         </b>
       </div>
-      <button type="button" className="ck" aria-label="Marcar hecha" aria-pressed={t.done} onClick={() => app.toggleDone(t.id)}>
+      <button
+        type="button"
+        className="ck"
+        aria-label="Marcar hecha"
+        aria-pressed={t.done}
+        onClick={() => app.toggleDone(t.id)}
+      >
         <Check />
       </button>
     </div>
@@ -217,9 +239,12 @@ export function MobileTimeline({ date, expanded = false }: { date: string; expan
 
   const off = nowMin < a || nowMin >= z;
   return (
-    <div ref={ref} className={`tl${isToday ? ' tlnow' : ''}${expanded || drag?.phase === 'drag' || drag?.phase === 'hold' ? ' exp' : ''}${
+    <div
+      ref={ref}
+      className={`tl${isToday ? ' tlnow' : ''}${expanded || drag?.phase === 'drag' || drag?.phase === 'hold' ? ' exp' : ''}${
         drag && drag.phase !== 'drag' ? ' settle' : ''
-      }${isToday && off ? ' noff' : ''}`}>
+      }${isToday && off ? ' noff' : ''}`}
+    >
       {entries.map((e) => {
         if (e.kind === 'gap') {
           return (

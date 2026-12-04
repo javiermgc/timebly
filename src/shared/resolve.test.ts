@@ -14,7 +14,11 @@ describe('resolveDay', () => {
     const A = placed('A', 600, 60, 5);
     const B = placed('B', 630, 60, 2);
     expect(resolveDay([A, B], settings, new Set(['B']))).toEqual([
-      { taskId: 'B', fields: { startMin: null }, notice: { kind: 'overlap', taskId: 'B', title: 'B', conflictWith: 'A' } },
+      {
+        taskId: 'B',
+        fields: { startMin: null },
+        notice: { kind: 'overlap', taskId: 'B', title: 'B', conflictWith: 'A' },
+      },
     ]);
   });
 
@@ -35,14 +39,22 @@ describe('resolveDay', () => {
     const incoming = record('incoming', { top: true }, hlcAt(1), { top: hlcAt(2) });
     const res = resolveDay([...tops, incoming], settings, new Set(['incoming']));
     expect(res).toEqual([
-      { taskId: 'incoming', fields: { top: false }, notice: { kind: 'top_limit', taskId: 'incoming', title: 'incoming' } },
+      {
+        taskId: 'incoming',
+        fields: { top: false },
+        notice: { kind: 'top_limit', taskId: 'incoming', title: 'incoming' },
+      },
     ]);
   });
 
   it('unboxes boxes outside the day range', () => {
     const res = resolveDay([placed('early', 420, 60, 1)], { ...settings, dayStartHour: 8 }, new Set());
     expect(res).toEqual([
-      { taskId: 'early', fields: { startMin: null }, notice: { kind: 'out_of_range', taskId: 'early', title: 'early' } },
+      {
+        taskId: 'early',
+        fields: { startMin: null },
+        notice: { kind: 'out_of_range', taskId: 'early', title: 'early' },
+      },
     ]);
   });
 });

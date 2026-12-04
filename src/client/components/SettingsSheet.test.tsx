@@ -33,13 +33,22 @@ describe('SettingsBody', () => {
 
   it('offers the CSV export', () => {
     render(<SettingsBody settings={DEFAULT_SETTINGS} onChange={vi.fn()} onNotify={vi.fn()} />);
-    expect(screen.getByRole('link', { name: /Exportar mis datos/ })).toHaveAttribute('href', '/api/export.csv');
+    expect(screen.getByRole('link', { name: /Exportar mis datos/ })).toHaveAttribute(
+      'href',
+      '/api/export.csv',
+    );
   });
 
   it('routes notification toggles through onNotify and steps the reminder hour', () => {
     const onChange = vi.fn();
     const onNotify = vi.fn();
-    render(<SettingsBody settings={{ ...DEFAULT_SETTINGS, reviewHour: 23 }} onChange={onChange} onNotify={onNotify} />);
+    render(
+      <SettingsBody
+        settings={{ ...DEFAULT_SETTINGS, reviewHour: 23 }}
+        onChange={onChange}
+        onNotify={onNotify}
+      />,
+    );
     fireEvent.click(screen.getByRole('switch', { name: /Aviso al empezar cada caja/ }));
     expect(onNotify).toHaveBeenCalledWith('notifyBoxStart', false);
     fireEvent.click(screen.getByRole('button', { name: 'Hora del recordatorio: más' }));

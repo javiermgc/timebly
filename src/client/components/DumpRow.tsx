@@ -84,7 +84,13 @@ export function DumpRow({ task: t, desktop }: { task: Task; desktop: boolean }) 
         {...bind()}
         className={`dr${t.startMin != null ? ' bx' : ''}${t.done ? ' dn' : ''}${open ? ' open' : ''}`}
       >
-        <button type="button" className={`st${t.top ? ' on' : ''}`} aria-label="Prioridad" aria-pressed={t.top} onClick={() => app.toggleTop(t.id)}>
+        <button
+          type="button"
+          className={`st${t.top ? ' on' : ''}`}
+          aria-label="Prioridad"
+          aria-pressed={t.top}
+          onClick={() => app.toggleTop(t.id)}
+        >
           ★
         </button>
         <span
@@ -113,7 +119,12 @@ export function DumpRow({ task: t, desktop }: { task: Task; desktop: boolean }) 
           {t.title}
           {t.carried && !editing && <em>↻ de ayer</em>}
         </span>
-        <button type="button" className="ed" aria-label="Editar" onClick={() => openSheet({ kind: 'edit', id: t.id })}>
+        <button
+          type="button"
+          className="ed"
+          aria-label="Editar"
+          onClick={() => openSheet({ kind: 'edit', id: t.id })}
+        >
           <IconPencil />
         </button>
         {t.startMin != null ? (

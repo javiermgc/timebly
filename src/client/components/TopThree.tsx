@@ -34,7 +34,13 @@ export function TopThree({ date, checkable }: { date: string; checkable: boolean
         return (
           <div key={t.id} className={`tr${t.done ? ' dn' : ''}${checkable ? '' : ' nc'}`}>
             {checkable && (
-              <button type="button" className="ck" aria-label="Marcar hecha" aria-pressed={t.done} onClick={() => app.toggleDone(t.id)}>
+              <button
+                type="button"
+                className="ck"
+                aria-label="Marcar hecha"
+                aria-pressed={t.done}
+                onClick={() => app.toggleDone(t.id)}
+              >
                 <Check />
               </button>
             )}

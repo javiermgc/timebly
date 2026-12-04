@@ -8,4 +8,9 @@ export const unreviewedDays = (tasks: readonly Task[], today: string): string[] 
 export const carryPatch = (
   toDate: string,
   carried: boolean,
-): Pick<TaskFields, 'date' | 'startMin' | 'top' | 'carried'> => ({ date: toDate, startMin: null, top: false, carried });
+): Pick<TaskFields, 'date' | 'startMin' | 'top' | 'carried'> => ({
+  date: toDate,
+  startMin: null,
+  top: false,
+  carried,
+});

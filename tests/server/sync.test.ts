@@ -105,7 +105,10 @@ describe('sync API', () => {
       createOp(early, { title: 'Rutina', date: '2026-12-03', startMin: 420, lengthMin: 60 }, t(1)),
       createOp(late, { title: 'Later', date: '2026-12-03', startMin: 540, lengthMin: 60 }, t(1)),
     ]);
-    const r = await push([{ opId: uuid(), hlc: t(3), entity: 'settings', fields: { dayStartHour: 8 } }], 'desk');
+    const r = await push(
+      [{ opId: uuid(), hlc: t(3), entity: 'settings', fields: { dayStartHour: 8 } }],
+      'desk',
+    );
     expect(r.body.notices).toEqual([{ kind: 'out_of_range', taskId: early, title: 'Rutina' }]);
     expect(await task(early)).toMatchObject({ startMin: null });
     expect(await task(late)).toMatchObject({ startMin: 540 });

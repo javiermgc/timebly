@@ -55,7 +55,8 @@ export function applyPush(store: ServerStore, ops: Op[], now: () => number): Pus
           changed.set(op.id, after);
           if (before) dates.add(before.date);
           dates.add(after.date);
-          if (PLACEMENT_FIELDS.some((f) => op.fields[f] !== undefined && after.clocks[f] === stamped)) incoming.add(op.id);
+          if (PLACEMENT_FIELDS.some((f) => op.fields[f] !== undefined && after.clocks[f] === stamped))
+            incoming.add(op.id);
         }
       } else {
         const next = applySettingsOp(settings ?? store.getSettings(), { ...raw, hlc: stamped });
@@ -81,7 +82,13 @@ export function applyPush(store: ServerStore, ops: Op[], now: () => number): Pus
       for (const res of resolveDay([...byId.values()], effective, incoming)) {
         const rec = byId.get(res.taskId)!;
         hlc.receive(Hlc.max(...Object.values(rec.clocks)));
-        const next = applyOp(rec, { opId: '', hlc: hlc.tick(), entity: 'task', id: rec.id, fields: res.fields })!;
+        const next = applyOp(rec, {
+          opId: '',
+          hlc: hlc.tick(),
+          entity: 'task',
+          id: rec.id,
+          fields: res.fields,
+        })!;
         changed.set(rec.id, next);
         byId.set(rec.id, next);
         notices.push(res.notice);

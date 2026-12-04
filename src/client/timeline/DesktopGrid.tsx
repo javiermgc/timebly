@@ -29,7 +29,18 @@ interface BoxProps {
   onCommit: (t: Task, startMin: number, lengthMin: number) => void;
 }
 
-function GridBox({ task: t, pos, dayStart, isTop, past, live, settings, scroller, onPreview, onCommit }: BoxProps) {
+function GridBox({
+  task: t,
+  pos,
+  dayStart,
+  isTop,
+  past,
+  live,
+  settings,
+  scroller,
+  onPreview,
+  onCommit,
+}: BoxProps) {
   const ref = useRef<HTMLDivElement>(null);
   const openSheet = useUi((s) => s.openSheet);
   const latest = useRef({ t, settings, onPreview, onCommit });
@@ -41,7 +52,8 @@ function GridBox({ task: t, pos, dayStart, isTop, past, live, settings, scroller
       attachBoxDrag(ref.current!, {
         getSettings: () => latest.current.settings,
         getScroller: () => scroller.current,
-        onPreview: (startMin, lengthMin) => latest.current.onPreview({ id: latest.current.t.id, startMin, lengthMin }),
+        onPreview: (startMin, lengthMin) =>
+          latest.current.onPreview({ id: latest.current.t.id, startMin, lengthMin }),
         onCommit: (startMin, lengthMin) => latest.current.onCommit(latest.current.t, startMin, lengthMin),
         onCancel: () => latest.current.onPreview(null),
       }),
@@ -64,7 +76,13 @@ function GridBox({ task: t, pos, dayStart, isTop, past, live, settings, scroller
           {isTop ? ' · ★ Top' : ''}
         </small>
       </div>
-      <button type="button" className="ck" aria-label="Marcar hecha" aria-pressed={t.done} onClick={() => app.toggleDone(t.id)}>
+      <button
+        type="button"
+        className="ck"
+        aria-label="Marcar hecha"
+        aria-pressed={t.done}
+        onClick={() => app.toggleDone(t.id)}
+      >
         <Check />
       </button>
       <i className="rz" aria-hidden="true" />
@@ -88,14 +106,19 @@ export function DesktopGrid({ date }: { date: string }) {
 
   // Boxes as displayed (the one being dragged at its preview position).
   const boxes = sortedBoxes(tasks).map((t) =>
-    preview?.id === t.id ? { t, startMin: preview.startMin, lengthMin: preview.lengthMin } : { t, startMin: t.startMin, lengthMin: t.lengthMin },
+    preview?.id === t.id
+      ? { t, startMin: preview.startMin, lengthMin: preview.lengthMin }
+      : { t, startMin: t.startMin, lengthMin: t.lengthMin },
   );
   const shown = boxes.map((b) => ({ ...b.t, startMin: b.startMin, lengthMin: b.lengthMin }));
   const live = isToday ? selectLive(shown, nowMin) : undefined;
 
   // Drop the preview once the replica caught up with it (state adjusted during render, not in an effect).
   const caught = preview && tasks.find((x) => x.id === preview.id);
-  if (preview && (!caught || (caught.startMin === preview.startMin && caught.lengthMin === preview.lengthMin))) {
+  if (
+    preview &&
+    (!caught || (caught.startMin === preview.startMin && caught.lengthMin === preview.lengthMin))
+  ) {
     setPreview(null);
   }
 
@@ -115,7 +138,11 @@ export function DesktopGrid({ date }: { date: string }) {
       setPreview(null);
       return showToast(S.overlapRevert(hit.title));
     }
-    const ok = await app.update(t.id, { startMin, lengthMin }, { undoLabel: S.moved(t.title, startMin, lengthMin) });
+    const ok = await app.update(
+      t.id,
+      { startMin, lengthMin },
+      { undoLabel: S.moved(t.title, startMin, lengthMin) },
+    );
     if (!ok) setPreview(null);
   };
 
@@ -238,7 +265,10 @@ export function DesktopGrid({ date }: { date: string }) {
         <b className="nl" />
         <span className="ntag">{hm(nowMin)}</span>
         {ghost && (
-          <div className="dghost" style={{ top: minToY(ghost[0], a) + 2, height: (ghost[1] / 30) * SLOT - 4 }}>
+          <div
+            className="dghost"
+            style={{ top: minToY(ghost[0], a) + 2, height: (ghost[1] / 30) * SLOT - 4 }}
+          >
             {hm(ghost[0])}–{hm(ghost[0] + ghost[1])}
           </div>
         )}

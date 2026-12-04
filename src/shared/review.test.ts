@@ -16,6 +16,11 @@ describe('review rules', () => {
   });
 
   it('builds the carry patch', () => {
-    expect(carryPatch('2026-12-01', true)).toEqual({ date: '2026-12-01', startMin: null, top: false, carried: true });
+    expect(carryPatch('2026-12-01', true)).toEqual({
+      date: '2026-12-01',
+      startMin: null,
+      top: false,
+      carried: true,
+    });
   });
 });

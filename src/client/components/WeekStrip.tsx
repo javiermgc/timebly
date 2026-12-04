@@ -24,7 +24,8 @@ export function WeekStrip({ selected, today, onSelect }: Props) {
     const el = ref.current;
     const pill = el?.querySelector<HTMLElement>('.pill.on');
     if (!el || !pill) return;
-    const outOfView = pill.offsetLeft < el.scrollLeft || pill.offsetLeft + pill.offsetWidth > el.scrollLeft + el.clientWidth;
+    const outOfView =
+      pill.offsetLeft < el.scrollLeft || pill.offsetLeft + pill.offsetWidth > el.scrollLeft + el.clientWidth;
     if (outOfView || el.dataset.month !== month) {
       el.scrollLeft = pill.offsetLeft - el.clientWidth / 2 + pill.offsetWidth / 2;
       el.dataset.month = month;
@@ -77,7 +78,9 @@ export function WeekStrip({ selected, today, onSelect }: Props) {
     >
       {daysBetween(from, to).map((d) => {
         const dots = days.get(d)?.dots ?? [];
-        const cls = ['pill', d === selected && 'on', d === today && 'tdy', d < today && 'past'].filter(Boolean).join(' ');
+        const cls = ['pill', d === selected && 'on', d === today && 'tdy', d < today && 'past']
+          .filter(Boolean)
+          .join(' ');
         return (
           <button
             key={d}

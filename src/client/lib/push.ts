@@ -1,14 +1,22 @@
 /** Web Push subscription of this device. Notifications only work with the service worker (production build). */
 
 const b64ToBytes = (b64: string): Uint8Array<ArrayBuffer> => {
-  const s = atob(b64.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(b64.length / 4) * 4, '='));
+  const s = atob(
+    b64
+      .replace(/-/g, '+')
+      .replace(/_/g, '/')
+      .padEnd(Math.ceil(b64.length / 4) * 4, '='),
+  );
   const out = new Uint8Array(new ArrayBuffer(s.length));
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
   return out;
 };
 
 export const pushSupported = (): boolean =>
-  typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  typeof window !== 'undefined' &&
+  'serviceWorker' in navigator &&
+  'PushManager' in window &&
+  'Notification' in window;
 
 export type PushResult = 'on' | 'denied' | 'unsupported' | 'error';
 
@@ -22,12 +30,18 @@ export async function enablePush(): Promise<PushResult> {
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
       const { publicKey } = (await (await fetch('/api/push/key')).json()) as { publicKey: string };
-      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: b64ToBytes(publicKey),
+      });
     }
     const res = await fetch('/api/push/subscription', {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+      body: JSON.stringify({
+        subscription: sub.toJSON(),
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
     });
     return res.ok ? 'on' : 'error';
   } catch {

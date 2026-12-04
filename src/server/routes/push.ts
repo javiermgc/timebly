@@ -24,7 +24,14 @@ export const pushRoutes =
     r.get('/api/push/key', async () => ({ publicKey: push.publicKey }));
     r.put(
       '/api/push/subscription',
-      { schema: { body: z.object({ subscription: zSubscription, tz: z.string().max(64).refine(validTz, 'unknown time zone') }) } },
+      {
+        schema: {
+          body: z.object({
+            subscription: zSubscription,
+            tz: z.string().max(64).refine(validTz, 'unknown time zone'),
+          }),
+        },
+      },
       async (req) => {
         push.subscribe(req.body.subscription, req.body.tz);
         return { ok: true };

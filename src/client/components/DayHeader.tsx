@@ -26,7 +26,12 @@ function MonthButton({ date, open, onToggle }: { date: string; open: boolean; on
 function GearButton() {
   const openSheet = useUi((s) => s.openSheet);
   return (
-    <button type="button" className="gear" aria-label="Ajustes" onClick={() => openSheet({ kind: 'settings' })}>
+    <button
+      type="button"
+      className="gear"
+      aria-label="Ajustes"
+      onClick={() => openSheet({ kind: 'settings' })}
+    >
       <IconGear />
     </button>
   );
@@ -76,7 +81,12 @@ export function DateDropdown({ title }: { title: string }) {
     <>
       <header className="hd">
         <div>
-          <button type="button" className={`dsel${open ? ' on' : ''}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button
+            type="button"
+            className={`dsel${open ? ' on' : ''}`}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
             {rel === monthName(selected) ? '' : `${rel} · `}
             {dayLabel(selected)}
             <IconChevronDown />
@@ -135,11 +145,21 @@ export function DesktopDayHeader() {
         <GearButton />
       </header>
       <div className="wkw">
-        <button type="button" className="arw" aria-label="Semana anterior" onClick={() => selectDay(addDays(selected, -7))}>
+        <button
+          type="button"
+          className="arw"
+          aria-label="Semana anterior"
+          onClick={() => selectDay(addDays(selected, -7))}
+        >
           <IconChevronLeft />
         </button>
         <WeekStrip selected={selected} today={today} onSelect={selectDay} />
-        <button type="button" className="arw" aria-label="Semana siguiente" onClick={() => selectDay(addDays(selected, 7))}>
+        <button
+          type="button"
+          className="arw"
+          aria-label="Semana siguiente"
+          onClick={() => selectDay(addDays(selected, 7))}
+        >
           <IconChevronRight />
         </button>
       </div>

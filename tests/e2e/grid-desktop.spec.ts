@@ -40,7 +40,9 @@ test('moving onto another box reverts with a notice', async ({ page }) => {
   await open(page);
   const rev = box(page, 'Revisión de diseño con el equipo');
   await drag(page, rev, 60);
-  await expect(page.locator('#toast')).toHaveText('Se solaparía con «Escribir el post del blog». La caja vuelve a su sitio.');
+  await expect(page.locator('#toast')).toHaveText(
+    'Se solaparía con «Escribir el post del blog». La caja vuelve a su sitio.',
+  );
   await expect(rev.locator('small')).toHaveText('10:00–11:00');
 });
 

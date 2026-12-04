@@ -26,14 +26,25 @@ describe('BoxPicker', () => {
   beforeEach(() => useToast.setState({ toast: null }));
 
   it('offers the next six free slots from now', () => {
-    render(<BoxPicker task={target} tasks={tasks} settings={DEFAULT_SETTINGS} fromMin={620} onPlace={vi.fn()} />);
+    render(
+      <BoxPicker task={target} tasks={tasks} settings={DEFAULT_SETTINGS} fromMin={620} onPlace={vi.fn()} />,
+    );
     const labels = screen.getAllByRole('button', { name: /^\d\d:\d\d–/ }).map((b) => b.textContent);
-    expect(labels).toEqual(['12:00–13:00', '12:30–13:30', '14:30–15:30', '15:00–16:00', '15:30–16:30', '16:00–17:00']);
+    expect(labels).toEqual([
+      '12:00–13:00',
+      '12:30–13:30',
+      '14:30–15:30',
+      '15:00–16:00',
+      '15:30–16:30',
+      '16:00–17:00',
+    ]);
   });
 
   it('places a slot with the chosen duration', () => {
     const onPlace = vi.fn();
-    render(<BoxPicker task={target} tasks={tasks} settings={DEFAULT_SETTINGS} fromMin={620} onPlace={onPlace} />);
+    render(
+      <BoxPicker task={target} tasks={tasks} settings={DEFAULT_SETTINGS} fromMin={620} onPlace={onPlace} />,
+    );
     fireEvent.click(screen.getByRole('button', { name: '12:00–13:00' }));
     expect(onPlace).toHaveBeenCalledWith(720, 60);
   });

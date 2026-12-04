@@ -17,7 +17,9 @@ test('narrowing the day unboxes what no longer fits, with undo', async ({ page }
   await more.click();
   await more.click();
   await expect(sheet.locator('.stp output').first()).toHaveText('08:00');
-  await expect(page.locator('#toast')).toHaveText(/«Rutina de mañana» queda fuera de 08:00–24:00 y vuelve al brain dump/);
+  await expect(page.locator('#toast')).toHaveText(
+    /«Rutina de mañana» queda fuera de 08:00–24:00 y vuelve al brain dump/,
+  );
   await page.locator('#toast').getByRole('button', { name: 'Deshacer' }).click();
   await expect(sheet.locator('.stp output').first()).toHaveText('07:00');
   await sheet.getByRole('button', { name: 'Cerrar' }).click();
@@ -27,7 +29,10 @@ test('narrowing the day unboxes what no longer fits, with undo', async ({ page }
 test('export downloads the CSV', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Ajustes' }).first().click();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /Exportar mis datos/ }).click()]);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: /Exportar mis datos/ }).click(),
+  ]);
   expect(download.suggestedFilename()).toBe('timebly.csv');
   const text = await readFile((await download.path())!, 'utf8');
   expect(text.split('\r\n')[0]).toBe('date,title,start,end,duration_min,done,top,carried');
