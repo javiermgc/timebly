@@ -1,5 +1,11 @@
 # Timebly
 
+[![CI](https://github.com/javiermgc/timebly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/javiermgc/timebly/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/javiermgc/timebly/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/javiermgc/timebly/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/javiermgc/timebly/badge)](https://scorecard.dev/viewer/?uri=github.com/javiermgc/timebly)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjaviermgc%2Ftimebly%2Fbadges%2Fcoverage.json)](https://github.com/javiermgc/timebly/actions/workflows/ci.yml)
+[![Node](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjaviermgc%2Ftimebly%2Fmain%2Fpackage.json&query=%24.engines.node&label=node&logo=nodedotjs&logoColor=white&color=339933)](package.json)
+
 A single-user timeboxing planner for phone and desktop, after the paper "Timebox Planner": each day has a
 **brain dump**, up to **three priorities (Top 3)** and a **timeline of boxes** where tasks get a start time and a
 duration. At the end of the day a **review** moves what is left to the next day's brain dump — only when you
