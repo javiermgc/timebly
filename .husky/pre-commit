@@ -1,0 +1,8 @@
+npx lint-staged
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner
+else
+  echo "warning: gitleaks is not installed, staged files were not scanned for secrets."
+  echo "         Install it (brew install gitleaks / scoop install gitleaks / winget install gitleaks); CI scans anyway."
+fi
