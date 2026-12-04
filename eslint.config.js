@@ -52,13 +52,15 @@ export default tseslint.config(
   },
   {
     // Tests read untyped JSON responses and fixtures; type safety matters in the code under test.
-    files: ['tests/**/*.ts', 'src/**/*.test.{ts,tsx}'],
+    files: ['tests/**/*.ts', 'src/**/*.test.{ts,tsx}', 'src/client/test/**'],
     rules: {
       '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
+      // expect(obj.method).toHaveBeenCalled() and prototype stubs are idiomatic in tests.
+      '@typescript-eslint/unbound-method': 'off',
     },
   },
   {
