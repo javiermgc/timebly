@@ -10,7 +10,7 @@ function install(opts: { permission?: NotificationPermission; existing?: boolean
   };
   const pushManager = {
     getSubscription: vi.fn(() => Promise.resolve(opts.existing ? sub : null)),
-    subscribe: vi.fn(() => Promise.resolve(sub)),
+    subscribe: vi.fn((_opts: PushSubscriptionOptionsInit) => Promise.resolve(sub)),
   };
   const reg = { pushManager };
   Object.defineProperty(navigator, 'serviceWorker', {
@@ -47,7 +47,7 @@ describe('push', () => {
   it('subscribes with the server key and registers the subscription', async () => {
     const { pushManager, fetchMock } = install();
     expect(await enablePush()).toBe('on');
-    const key = pushManager.subscribe.mock.calls[0]![0] as unknown as { applicationServerKey: Uint8Array };
+    const key = pushManager.subscribe.mock.calls[0]![0] as { applicationServerKey: Uint8Array };
     expect([...key.applicationServerKey]).toEqual([4, 73, 122, 251, 252]);
     expect(fetchMock).toHaveBeenLastCalledWith(
       '/api/push/subscription',

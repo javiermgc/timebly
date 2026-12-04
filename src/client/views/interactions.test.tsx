@@ -170,7 +170,7 @@ describe('mobile', () => {
     act(() => useUi.getState().setTab('plan'));
     render(<App />);
     const row = async (title: string) =>
-      (await screen.findAllByText(title)).map((el) => el.closest('li.dw')).find(Boolean)!;
+      (await screen.findAllByText(title)).map((el) => el.closest<HTMLElement>('li.dw')).find(Boolean)!;
     await user.click((await row('Correo')).querySelector('.tt')!);
     expect(useUi.getState().sheet).toEqual({ kind: 'edit', id: c });
     act(() => useUi.getState().closeSheet());
