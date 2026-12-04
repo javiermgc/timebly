@@ -38,10 +38,29 @@ npm run dev        # API on :8080 (watch mode) + Vite on :5173 with /api proxied
 | `npm run build`                      | Client bundle and service worker into `dist/client`                        |
 | `npm start`                          | Production server (serves `dist/client` and the API)                       |
 | `npm test`                           | Unit, component and API tests (Vitest)                                     |
+| `npm run test:coverage`              | Same, with coverage and its thresholds (report in `coverage/index.html`)   |
+| `npm run check`                      | Format check, lint, types and coverage: what CI runs, minus e2e and Docker |
 | `npm run test:e2e`                   | Playwright end-to-end tests against a production build (desktop + Pixel 7) |
 | `npm run typecheck` / `npm run lint` | TypeScript and ESLint                                                      |
+| `npm run format` / `npm run knip`    | Prettier (write) and unused files, exports and dependencies                |
 | `scripts/docker-smoke.sh`            | Builds the image and checks health, persistence and the non-root user      |
 | `node scripts/generate-icons.mjs`    | Re-renders the PWA icons from `public/favicon.svg`                         |
+
+### Git hooks and checks
+
+`npm ci` installs the Git hooks (Husky):
+
+- **pre-commit:** ESLint and Prettier on the staged files, and [gitleaks](https://github.com/gitleaks/gitleaks)
+  on the staged changes. Install gitleaks once (`brew install gitleaks`, `scoop install gitleaks` or
+  `winget install gitleaks`); without it the hook only warns, and CI scans anyway.
+- **commit-msg:** [Conventional Commits](https://www.conventionalcommits.org/) via commitlint.
+- **pre-push:** typecheck and unit tests with coverage. Skip once with `git push --no-verify`.
+
+CI also runs the e2e tests, builds and scans the Docker image (Trivy), and scans for secrets (gitleaks),
+vulnerable dependencies (npm audit, dependency review, OSV-Scanner) and code issues (CodeQL). Coverage must stay
+at or above the thresholds in `vitest.config.ts`. See [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+To hide bulk formatting commits from `git blame`: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## How it works
 
