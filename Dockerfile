@@ -31,6 +31,13 @@ ENV NODE_ENV=production \
     LOG_LEVEL=info \
     TRUST_PROXY=true
 WORKDIR /app
+# Pick up Debian security fixes newer than the base image, and drop npm/npx/corepack: the server only
+# needs `node`, and npm's bundled dependencies are the bulk of the image's known vulnerabilities.
+RUN apt-get update \
+  && apt-get upgrade -y --no-install-recommends \
+  && rm -rf /var/lib/apt/lists/* \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist/client ./dist/client
