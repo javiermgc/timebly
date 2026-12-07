@@ -181,7 +181,7 @@ export function createActions(deps: ActionDeps) {
       const left = (await liveOfDate(date)).filter((t) => !t.done);
       if (!left.length) return;
       await updateMany(
-        left.map((t) => ({ id: t.id, fields: carryPatch(next, true) })),
+        left.map((t) => ({ id: t.id, fields: carryPatch(t, next) })),
         { trusted: true, undoLabel: S.movedToNextDay(left.length, next) },
       );
     },
@@ -191,14 +191,16 @@ export function createActions(deps: ActionDeps) {
     },
 
     async pendingToToday(id: string, today: string) {
-      await update(id, carryPatch(today, true), { trusted: true });
+      const rec = await get(id);
+      if (rec) await update(id, carryPatch(rec, today), { trusted: true });
     },
 
     async pendingAllToToday(ids: string[], today: string) {
-      if (!ids.length) return;
+      const recs = (await db.tasks.bulkGet(ids)).filter((r) => r != null);
+      if (!recs.length) return;
       await updateMany(
-        ids.map((id) => ({ id, fields: carryPatch(today, true) })),
-        { trusted: true, undoLabel: S.movedToToday(ids.length) },
+        recs.map((r) => ({ id: r.id, fields: carryPatch(r, today) })),
+        { trusted: true, undoLabel: S.movedToToday(recs.length) },
       );
     },
 

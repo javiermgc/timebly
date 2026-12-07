@@ -11,6 +11,8 @@ export interface TaskFields {
   done: boolean;
   top: boolean;
   carried: boolean;
+  /** Day the task was first left undone before being carried forward; null when not carried. */
+  carriedFrom: string | null;
   dropped: boolean;
   createdAt: string;
 }
@@ -24,6 +26,7 @@ export const TASK_FIELDS: readonly TaskField[] = [
   'done',
   'top',
   'carried',
+  'carriedFrom',
   'dropped',
   'createdAt',
 ];
