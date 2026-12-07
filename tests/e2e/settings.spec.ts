@@ -38,3 +38,28 @@ test('export downloads the CSV', async ({ page }) => {
   expect(text.split('\r\n')[0]).toBe('date,title,start,end,duration_min,done,top,carried');
   await expect(page.getByRole('dialog')).toContainText(/Timebly 1\.0\.0/);
 });
+
+test('settings scroll inside the sheet with the header pinned', async ({ page, isMobile }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 480 });
+  await open(page);
+  await page.getByRole('button', { name: 'Ajustes' }).first().click();
+  const sheet = page.getByRole('dialog');
+  const scroller = sheet.locator('.shsc');
+  const close = sheet.getByRole('button', { name: 'Cerrar' });
+  const version = sheet.getByText(/Timebly 1\.0\.0/);
+  await expect(close).toBeInViewport();
+  await expect(version).not.toBeInViewport();
+  // Vaul turns touch scrolling off on the drawer, so the scroller has to allow it again.
+  await expect(scroller).toHaveCSS('touch-action', 'pan-y');
+  if (isMobile) {
+    // Headless Chromium can't synthesise a touch scroll; touch-action above covers what blocked it.
+    await version.scrollIntoViewIfNeeded();
+  } else {
+    const box = (await scroller.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 2000);
+  }
+  await expect(version).toBeInViewport();
+  await expect(close).toBeInViewport();
+  expect(await page.evaluate('document.scrollingElement.scrollTop')).toBe(0);
+});
