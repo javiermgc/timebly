@@ -47,10 +47,12 @@ test('pending review: nothing moves by itself, the user decides', async ({ page,
   // Only 27 November is left without review ("Pendiente de ayer" already moved to today).
   await expect(banner).toContainText('El viernes 27 quedó sin review');
   await expect(sheet.locator('h4')).toHaveText('Review del viernes 27');
+  await sheet.locator('.qr', { hasText: 'Viejo uno' }).getByRole('button', { name: 'Hoy' }).click();
   await sheet.getByRole('button', { name: 'Más tarde' }).click();
 
   await goTab(page, isMobile, 'Brain dump');
   await expect(page.locator('.dw', { hasText: 'Pendiente de ayer' })).toContainText('↻ de ayer');
+  await expect(page.locator('.dw', { hasText: 'Viejo uno' })).toContainText('↻ de hace 4 días');
 });
 
 test('the day rolls over without a reload', async ({ page, request }) => {

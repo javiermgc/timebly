@@ -101,6 +101,26 @@ describe('actions', () => {
     expect(toast()?.message).toBe('1 tarea pasa al brain dump del miércoles 2');
   });
 
+  it('keeps the original day when a task is carried several times', async () => {
+    const { db, app } = setup();
+    const a = (await app.addTask('2026-11-27', 'Facturas'))!;
+    await app.pendingToToday(a, '2026-11-28');
+    expect(await db.tasks.get(a)).toMatchObject({
+      date: '2026-11-28',
+      carried: true,
+      carriedFrom: '2026-11-27',
+    });
+    await app.moveUndoneToNextDay('2026-11-28');
+    await app.pendingAllToToday([a], '2026-12-01');
+    expect(await db.tasks.get(a)).toMatchObject({
+      date: '2026-12-01',
+      carried: true,
+      carriedFrom: '2026-11-27',
+    });
+    await toast()!.action!.run();
+    expect(await db.tasks.get(a)).toMatchObject({ date: '2026-11-29', carriedFrom: '2026-11-27' });
+  });
+
   it('unboxes boxes outside a narrowed range, and undo restores both', async () => {
     const { db, app } = setup();
     const a = (await app.addTask('2026-12-01', 'Rutina de mañana'))!;

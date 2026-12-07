@@ -15,6 +15,8 @@ export const S = {
   undo: 'Deshacer',
   restore: 'Recuperar',
   saved: 'Tarea guardada',
+  /** "de ayer" / "de hace 3 días": how long a carried task has been pending. */
+  carried: (days: number) => (days <= 1 ? 'de ayer' : `de hace ${days} días`),
   dropped: (t: string) => `«${t}» descartada`,
   toTomorrow: (t: string, date: string) => `«${t}» pasa al ${lower(date)}`,
   movedToNextDay: (n: number, date: string) =>

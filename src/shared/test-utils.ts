@@ -49,6 +49,7 @@ export const record = (
     done: false,
     top: false,
     carried: false,
+    carriedFrom: null,
     dropped: false,
     createdAt: '2026-12-01T08:00:00.000Z',
     ...fields,

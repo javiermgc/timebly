@@ -15,6 +15,7 @@ const t = (id: string, done: boolean): Task => ({
   done,
   top: false,
   carried: false,
+  carriedFrom: null,
   createdAt: '2026-12-01T08:00:00.000Z',
 });
 
