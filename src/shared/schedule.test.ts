@@ -37,6 +37,10 @@ describe('schedule helpers', () => {
     expect(freeSlots(day, 60, s, { fromMin: 620, limit: 3 })).toEqual([720, 750, 870]);
     expect(freeSlots(day, 60, s, { limit: 2 })).toEqual([300, 330]);
     expect(freeSlots([], 60, s, { fromMin: 1400 })).toEqual([]);
+    // 15-minute boxes step by 15 and fill quarter-hour gaps.
+    const tight = [box('a', 600, 45), box('b', 660, 60)];
+    expect(freeSlots(tight, 15, s, { fromMin: 590, limit: 3 })).toEqual([645, 720, 735]);
+    expect(freeSlots(tight, 30, s, { fromMin: 590, limit: 1 })).toEqual([720]);
   });
 
   it('measures free length up to the next box, capped at 120', () => {

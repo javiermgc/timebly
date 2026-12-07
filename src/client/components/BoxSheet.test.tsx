@@ -50,6 +50,20 @@ describe('BoxPicker', () => {
     expect(onPlace).toHaveBeenCalledWith(720, 60);
   });
 
+  it('offers a 15-minute chip first and quarter-hour slots for it', () => {
+    const onPlace = vi.fn();
+    render(
+      <BoxPicker task={target} tasks={tasks} settings={DEFAULT_SETTINGS} fromMin={620} onPlace={onPlace} />,
+    );
+    const chips = screen.getAllByRole('button', { name: /^\d+ min$|^\d+(,\d+)? h$/ });
+    expect(chips.map((b) => b.textContent)).toEqual(['15 min', '30 min', '1 h', '1,5 h', '2 h']);
+    fireEvent.click(screen.getByRole('button', { name: '15 min' }));
+    const labels = screen.getAllByRole('button', { name: /^\d\d:\d\d–/ }).map((b) => b.textContent);
+    expect(labels.slice(0, 3)).toEqual(['12:00–12:15', '12:15–12:30', '12:30–12:45']);
+    fireEvent.click(screen.getByRole('button', { name: '12:15–12:30' }));
+    expect(onPlace).toHaveBeenCalledWith(735, 15);
+  });
+
   it('accepts a custom duration rounded to 5 minutes', () => {
     render(<BoxPicker task={target} tasks={tasks} settings={DEFAULT_SETTINGS} onPlace={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Otra' }));
