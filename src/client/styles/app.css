@@ -348,7 +348,7 @@ body.app.lt {
   font-weight: 600;
   color: var(--ink);
 }
-.mgrid button.now {
+.mgrid button.cur {
   box-shadow: inset 0 0 0 1.5px var(--acc);
 }
 .mgrid button.on {
@@ -385,7 +385,7 @@ body.app.lt {
 .dgr button:hover {
   background: var(--s2);
 }
-.dgr button.now {
+.dgr button.cur {
   color: var(--acc);
 }
 .dgr button.on {
