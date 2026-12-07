@@ -58,3 +58,24 @@ test('drop a brain dump task onto the grid', async ({ page }) => {
   await expect(box(page, 'Leer 20 páginas').locator('small')).toHaveText('16:30–17:00');
   await expect(leer.locator('.dr')).toHaveClass(/bx/);
 });
+
+test('clicking the left strip of a box does not offer to create one on top of it', async ({ page }) => {
+  await open(page);
+  const rev = box(page, 'Revisión de diseño con el equipo'); // 10:00–11:00
+  await rev.scrollIntoViewIfNeeded();
+  const r = (await rev.boundingBox())!;
+  const grid = (await page.locator('.tg').boundingBox())!;
+  // The time gutter to the left of the box, at the height of its middle.
+  const x = grid.x + (r.x - grid.x) / 2;
+  const y = r.y + r.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.click(x, y);
+  await page.mouse.click(x, y);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Hueco 10:30' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Hueco 11:00' })).toHaveCount(0); // «Escribir el post del blog»
+
+  // A free slot still works.
+  await page.getByRole('button', { name: 'Hueco 16:30' }).click();
+  await expect(page.getByRole('dialog')).toContainText('¿Qué va a las 16:30?');
+});
