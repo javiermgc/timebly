@@ -175,4 +175,14 @@ describe('settings sheet', () => {
     await user.click(within(d).getByRole('button', { name: 'Claro' }));
     await waitFor(async () => expect((await db.getSettings()).values.theme).toBe('light'));
   });
+
+  it('keeps the header out of the scrolling area', async () => {
+    render(<App />);
+    open({ kind: 'settings' });
+    const d = await sheet();
+    const scroller = d.querySelector('.shsc')!;
+    expect(scroller).toBeInTheDocument();
+    expect(scroller).not.toContainElement(within(d).getByRole('button', { name: 'Cerrar' }));
+    expect(scroller).toContainElement(within(d).getByRole('link', { name: /Exportar mis datos/ }));
+  });
 });
