@@ -63,3 +63,24 @@ test('settings scroll inside the sheet with the header pinned', async ({ page, i
   await expect(close).toBeInViewport();
   expect(await page.evaluate('document.scrollingElement.scrollTop')).toBe(0);
 });
+
+test('week start and 12-hour clock apply right away', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Ajustes' }).first().click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: 'Domingo' }).click();
+  await sheet.getByRole('button', { name: /^12 h/ }).click();
+  await expect(sheet.locator('.stp output').first()).toHaveText('5:00 a. m.');
+  await sheet.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(page.locator('body')).toContainText('1:30 p. m.');
+  await expect(page.locator('body')).not.toContainText('13:30');
+
+  await page.locator('.mpb:visible, .dsel:visible').first().click();
+  const picker = page.getByRole('dialog', { name: 'Elegir fecha' });
+  await expect(picker.locator('.dgr > span').first()).toHaveText('D');
+  await expect(picker.locator('.dgr > i')).toHaveCount(2); // 1 Dec 2026 is a Tuesday
+
+  // Both settings survive a reload.
+  await page.reload();
+  await expect(page.locator('body')).toContainText('1:30 p. m.');
+});

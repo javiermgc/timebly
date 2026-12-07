@@ -2430,3 +2430,11 @@ section h3:has(.tlt) {
 .is-mobile #toast {
   bottom: calc(96px + env(safe-area-inset-bottom));
 }
+
+/* 12-hour gutter labels: "a. m." / "p. m." on a small second line. */
+.ampm {
+  display: block;
+  font-size: 0.72em;
+  line-height: 1.1;
+  opacity: 0.75;
+}

@@ -1,4 +1,4 @@
-import { hm, relativeLabel } from '../../shared/time.ts';
+import { clock, relativeLabel } from '../../shared/time.ts';
 import { app } from '../lib/app.ts';
 import { useClock } from '../lib/clock.ts';
 import { usePending } from '../lib/hooks.ts';
@@ -27,7 +27,9 @@ export function PendingSheet() {
                   <b>{t.title}</b>
                   <small>
                     {relativeLabel(t.date, today)} ·{' '}
-                    {t.startMin != null ? `${hm(t.startMin)}–${hm(t.startMin + t.lengthMin)}` : 'sin caja'}
+                    {t.startMin != null
+                      ? `${clock(t.startMin)}–${clock(t.startMin + t.lengthMin)}`
+                      : 'sin caja'}
                   </small>
                 </span>
                 <button

@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { carriedDays } from '../../shared/review.ts';
 import { dayBounds, sortedBoxes } from '../../shared/schedule.ts';
-import { formatDuration, hm } from '../../shared/time.ts';
+import { formatDuration, clock, clockParts } from '../../shared/time.ts';
+import { GutterTime } from '../components/GutterTime.tsx';
 import type { Settings, Task } from '../../shared/types.ts';
 import { Check, IconPlus } from '../components/icons.tsx';
 import { onActivateKey } from '../lib/a11y.ts';
@@ -32,7 +33,9 @@ function Slots({ a, z }: { a: number; z: number }) {
   for (let m = Math.ceil((a + 15) / 30) * 30; m <= z - 15; m += 30) {
     out.push(
       <span key={m} className="sl2" data-m={m}>
-        <span className="t2">{hm(m)}</span>
+        <span className="t2">
+          <GutterTime min={m} />
+        </span>
         <span className="rail" />
       </span>,
     );
@@ -143,13 +146,15 @@ function TimelineRow({
         { '--c': `var(--${t.color})`, minHeight: `${(compact ? 15 : t.lengthMin) * MPX}px` } as CSSProperties
       }
     >
-      <span className="tm">{hm(s)}</span>
+      <span className="tm">
+        <GutterTime min={s} />
+      </span>
       <span className="rail">
         <i />
       </span>
       <div className="bd">
         <small>
-          {hm(s)}–{hm(s + t.lengthMin)} · {formatDuration(t.lengthMin)}
+          {clock(s)}–{clock(s + t.lengthMin)} · {formatDuration(t.lengthMin)}
           {topIndex >= 0 && (
             <>
               {' · '}
@@ -267,10 +272,12 @@ export function MobileTimeline({ date, expanded = false }: { date: string; expan
               data-e={e.endMin}
               onClick={() => openSheet({ kind: 'slot', startMin: e.startMin })}
             >
-              <span className="tm">{hm(e.startMin)}</span>
+              <span className="tm">
+                <GutterTime min={e.startMin} />
+              </span>
               <span className="rail" />
               <span className="gl">
-                Libre · {hm(e.startMin)}–{hm(e.endMin)}
+                Libre · {clock(e.startMin)}–{clock(e.endMin)}
               </span>
               <span className="plus" aria-hidden="true">
                 <IconPlus />
@@ -299,7 +306,7 @@ export function MobileTimeline({ date, expanded = false }: { date: string; expan
             <b className="gt" />
             <b className="ga" />
           </div>
-          <span className="ntag">{hm(nowMin)}</span>
+          <span className="ntag">{clockParts(nowMin)[0]}</span>
         </>
       )}
     </div>

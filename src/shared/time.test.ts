@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  clock,
+  clockParts,
+  monthOffset,
+  setTimeFormat,
+  weekdayInitials,
   dayLabel,
   formatDuration,
   hm,
@@ -58,5 +63,50 @@ describe('time helpers', () => {
     const d = new Date(2026, 11, 1, 10, 20, 30);
     expect(localToday(d)).toBe('2026-12-01');
     expect(minutesOfDay(d)).toBe(620);
+  });
+});
+
+/** Turns non-breaking spaces into plain ones for readable expectations. */
+const sp = (s: string) => s.replaceAll('\u00a0', ' ');
+
+describe('clock', () => {
+  it('formats 24-hour time as today', () => {
+    expect(sp(clock(0, '24h'))).toBe('00:00');
+    expect(sp(clock(810, '24h'))).toBe('13:30');
+    expect(sp(clock(1440, '24h'))).toBe('24:00');
+  });
+
+  it('formats 12-hour time with a. m. / p. m. and non-breaking spaces', () => {
+    expect(sp(clock(0, '12h'))).toBe('12:00 a. m.');
+    expect(sp(clock(65, '12h'))).toBe('1:05 a. m.');
+    expect(sp(clock(720, '12h'))).toBe('12:00 p. m.');
+    expect(sp(clock(810, '12h'))).toBe('1:30 p. m.');
+    expect(sp(clock(1439, '12h'))).toBe('11:59 p. m.');
+    expect(sp(clock(1440, '12h'))).toBe('12:00 a. m.');
+    expect(clock(810, '12h')).toBe('1:30\u00a0p.\u00a0m.');
+    expect(clockParts(810, '12h')).toEqual(['1:30', 'p.\u00a0m.']);
+    expect(clockParts(810, '24h')).toEqual(['13:30', '']);
+  });
+
+  it('follows the format set for the app by default', () => {
+    setTimeFormat('12h');
+    expect(sp(clock(810))).toBe('1:30 p. m.');
+    setTimeFormat('24h');
+    expect(sp(clock(810))).toBe('13:30');
+  });
+});
+
+describe('week start', () => {
+  it('orders weekday initials from the chosen first day', () => {
+    expect(weekdayInitials(1)).toEqual(['L', 'M', 'X', 'J', 'V', 'S', 'D']);
+    expect(weekdayInitials(0)).toEqual(['D', 'L', 'M', 'X', 'J', 'V', 'S']);
+  });
+
+  it('pads the month grid to the chosen first day', () => {
+    // 1 December 2026 is a Tuesday; 1 November 2026 a Sunday.
+    expect(monthOffset('2026-12-01', 1)).toBe(1);
+    expect(monthOffset('2026-12-01', 0)).toBe(2);
+    expect(monthOffset('2026-11-01', 1)).toBe(6);
+    expect(monthOffset('2026-11-01', 0)).toBe(0);
   });
 });

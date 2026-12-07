@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { dayBounds, findOverlap, fitsInDay, freeSlots } from '../../shared/schedule.ts';
-import { formatDuration, hm, parseHm } from '../../shared/time.ts';
+import { formatDuration, clock, hm, parseHm } from '../../shared/time.ts';
 import type { Settings, Task } from '../../shared/types.ts';
 import { app } from '../lib/app.ts';
 import { useClock } from '../lib/clock.ts';
@@ -87,7 +87,7 @@ export function BoxPicker({ task, tasks, settings, fromMin, onPlace }: PickerPro
         {slots.length ? (
           slots.map((m) => (
             <button key={m} type="button" className="ch" onClick={() => onPlace(m, len)}>
-              {hm(m)}–{hm(m + len)}
+              {clock(m)}–{clock(m + len)}
             </button>
           ))
         ) : (

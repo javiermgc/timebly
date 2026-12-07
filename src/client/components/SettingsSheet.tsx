@@ -1,4 +1,4 @@
-import { formatDuration } from '../../shared/time.ts';
+import { clock, formatDuration } from '../../shared/time.ts';
 import { PALETTE, type Settings } from '../../shared/types.ts';
 import { app, db } from '../lib/app.ts';
 import { disablePush, enablePush } from '../lib/push.ts';
@@ -10,10 +10,9 @@ import { IconClose } from './icons.tsx';
 import { Sheet } from './Sheet.tsx';
 
 const MIN_SPAN = 6;
-const p2 = (n: number) => String(n).padStart(2, '0');
 const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
 
-function Stepper({ label, value, onStep }: { label: string; value: number; onStep: (d: 1 | -1) => void }) {
+function Stepper({ label, value, onStep }: { label: string; value: string; onStep: (d: 1 | -1) => void }) {
   return (
     <div className="srow">
       <span>
@@ -23,7 +22,7 @@ function Stepper({ label, value, onStep }: { label: string; value: number; onSte
         <button type="button" aria-label={`${label}: menos`} onClick={() => onStep(-1)}>
           −
         </button>
-        <output>{p2(value)}:00</output>
+        <output>{value}</output>
         <button type="button" aria-label={`${label}: más`} onClick={() => onStep(1)}>
           +
         </button>
@@ -104,20 +103,21 @@ export function SettingsBody({
   onNotify: (key: NotifyKey, on: boolean) => void;
 }) {
   const set = (update: SettingsUpdate) => onChange(update);
+  const at = (hour: number) => clock(hour * 60, s.timeFormat);
   return (
     <>
       <div className="sgrp">
         <div className="sgt">Día</div>
         <Stepper
           label="Empieza el día"
-          value={s.dayStartHour}
+          value={at(s.dayStartHour)}
           onStep={(d) =>
             set((c) => ({ dayStartHour: Math.max(0, Math.min(c.dayEndHour - MIN_SPAN, c.dayStartHour + d)) }))
           }
         />
         <Stepper
           label="Termina el día"
-          value={s.dayEndHour}
+          value={at(s.dayEndHour)}
           onStep={(d) =>
             set((c) => ({ dayEndHour: Math.max(c.dayStartHour + MIN_SPAN, Math.min(24, c.dayEndHour + d)) }))
           }
@@ -141,14 +141,14 @@ export function SettingsBody({
         <div className="sgt">Review</div>
         <Toggle
           label="Recordatorio de la review"
-          sub={`Cada día a las ${p2(s.reviewHour)}:00`}
+          sub={`Cada día a las ${at(s.reviewHour)}`}
           on={s.reviewReminder}
           onChange={(on) => onNotify('reviewReminder', on)}
         />
         {s.reviewReminder && (
           <Stepper
             label="Hora del recordatorio"
-            value={s.reviewHour}
+            value={at(s.reviewHour)}
             onStep={(d) => set((c) => ({ reviewHour: Math.max(0, Math.min(23, c.reviewHour + d)) }))}
           />
         )}
@@ -164,6 +164,20 @@ export function SettingsBody({
             document.body.classList.toggle('lt', v === 'light');
             set(() => ({ theme: v }));
           }}
+        />
+        <Choice
+          label="La semana empieza el"
+          options={[1, 0] as const}
+          value={s.weekStart}
+          format={(v) => (v === 1 ? 'Lunes' : 'Domingo')}
+          onPick={(v) => set(() => ({ weekStart: v }))}
+        />
+        <Choice
+          label="Formato de hora"
+          options={['24h', '12h'] as const}
+          value={s.timeFormat}
+          format={(v) => (v === '24h' ? '24 h · 13:30' : '12 h · 1:30 p. m.')}
+          onPick={(v) => set(() => ({ timeFormat: v }))}
         />
         <div className="srow col">
           <b>Colores de las cajas</b>
