@@ -48,13 +48,13 @@ describe('attachBoxDrag', () => {
     ptr('pointermove', 102); // under the 4 px threshold
     expect(opts.onPreview).not.toHaveBeenCalled();
     ptr('pointermove', 160); // +60 px = +30 min
-    expect(el).toHaveClass('drag');
+    expect(el).toHaveAttribute('data-dragging');
     expect(el.setPointerCapture).toHaveBeenCalledWith(1);
     expect(opts.onPreview).toHaveBeenLastCalledWith(9 * 60 + 30, 60);
     ptr('pointermove', 161); // same snapped position: no new preview
     expect(opts.onPreview).toHaveBeenCalledTimes(1);
     ptr('pointerup', 161);
-    expect(el).not.toHaveClass('drag');
+    expect(el).not.toHaveAttribute('data-dragging');
     expect(opts.onCommit).toHaveBeenCalledWith(9 * 60 + 30, 60);
     // The click that follows a drag is swallowed.
     const click = vi.fn();

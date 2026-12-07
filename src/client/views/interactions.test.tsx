@@ -71,6 +71,24 @@ describe('desktop', () => {
     expect((await task(a)).startMin).toBe(9 * 60 + 30);
   });
 
+  it('keeps the dragged box above the rest while its own classes change', async () => {
+    await seed();
+    render(<App />);
+    await screen.findByText(/★ Top/);
+    const box = await gridBox('Informe'); // 09:00–10:00, live at 09:30
+    expect(box).toHaveClass('live');
+    box.setPointerCapture = vi.fn();
+    Object.defineProperty(box, 'offsetTop', { value: 482, configurable: true });
+    Object.defineProperty(box, 'offsetHeight', { value: 116, configurable: true });
+    ptr('pointerdown', 200, box.querySelector('b')!);
+    ptr('pointermove', 140); // 08:30–09:30: React re-renders it as past, not live
+    await waitFor(() => expect(box).toHaveClass('past'));
+    expect(box).not.toHaveClass('live');
+    expect(box).toHaveAttribute('data-dragging');
+    ptr('pointerup', 140);
+    expect(box).not.toHaveAttribute('data-dragging');
+  });
+
   it('drops a brain dump task onto the grid', async () => {
     const { c } = await seed();
     render(<App />);
