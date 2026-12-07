@@ -27,6 +27,7 @@ export const S = {
   overlapRevertTask: (t: string) => `Se solaparía con «${t}». La tarea vuelve a su sitio.`,
   overlapWith: (t: string, s: number, l: number) => `Se solapa con «${t}» (${hm(s)}–${hm(s + l)}).`,
   durationOverlap: (len: number, t: string) => `Con ${formatDuration(len)} se solaparía con «${t}».`,
+  slotBusy: (t: string, s: number, l: number) => `A esa hora ya está «${t}» (${hm(s)}–${hm(s + l)}).`,
   noRoom: (end: number) => `No cabe antes de las ${hm(end)}.`,
   outOfRange: (a: number, z: number) => `Elige una hora entre las ${hm(a)} y las ${hm(z)}.`,
   topLimit: 'Ya tienes 3 prioridades. Quita una primero.',

@@ -2045,11 +2045,11 @@ section h3:has(.tlt) {
   border-radius: 12px;
   border: 1px solid transparent;
 }
-.sl:hover::before {
+.sl:not(.occ):hover::before {
   background: color-mix(in srgb, var(--acc) 12%, var(--s1));
   border-color: color-mix(in srgb, var(--acc) 45%, transparent);
 }
-.sl:hover::after {
+.sl:not(.occ):hover::after {
   content: '+ caja';
   position: absolute;
   right: 10px;

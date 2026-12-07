@@ -89,6 +89,22 @@ describe('slot sheet', () => {
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(useUi.getState().sheet).toBeNull();
   });
+
+  it('refuses a slot inside an existing box', async () => {
+    const user = userEvent.setup();
+    const box = (await app.addTask(TODAY, 'Reunión'))!;
+    await app.update(box, { startMin: 9 * 60, lengthMin: 60 });
+    const id = (await app.addTask(TODAY, 'Correr'))!;
+    render(<App />);
+    open({ kind: 'slot', startMin: 9 * 60 + 15 });
+    const d = await sheet();
+    expect(await within(d).findByText('Hueco ocupado')).toBeInTheDocument();
+    expect(within(d).getByText('A esa hora ya está «Reunión» (09:00–10:00).')).toBeInTheDocument();
+    expect(within(d).queryByRole('button', { name: /Correr/ })).toBeNull();
+    await user.click(within(d).getByRole('button', { name: 'Cerrar' }));
+    expect(useUi.getState().sheet).toBeNull();
+    expect((await task(id)).startMin).toBeNull();
+  });
 });
 
 describe('pending review', () => {
