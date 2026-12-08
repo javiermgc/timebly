@@ -119,6 +119,11 @@ export function DesktopGrid({ date }: { date: string }) {
   );
   const shown = boxes.map((b) => ({ ...b.t, startMin: b.startMin, lengthMin: b.lengthMin }));
   const live = isToday ? selectLive(shown, nowMin) : undefined;
+  // The box being dragged keeps the look it had when picked up (live, past…) and the now marker does not
+  // fuse with it: otherwise crossing "now" mid-drag dims it and glues it to the marker, so it reads as
+  // sitting under the other boxes.
+  const held = preview?.id;
+  const heldLive = held && isToday ? selectLive(tasks, nowMin) : undefined;
 
   // Drop the preview once the replica caught up with it (state adjusted during render, not in an effect).
   const caught = preview && tasks.find((x) => x.id === preview.id);
@@ -169,6 +174,7 @@ export function DesktopGrid({ date }: { date: string }) {
     vars['--tc'] = live ? (live.done ? 'var(--ink)' : '#15161a') : 'var(--bg)';
     let best: { t: Task; top: number; bottom: number; d: number } | null = null;
     for (const t of shown) {
+      if (t.id === held) continue;
       const top = minToY(t.startMin, a) + 2;
       const bottom = top + (t.lengthMin / 30) * SLOT - 4;
       const d = y < top ? top - y : y > bottom ? y - bottom : 0;
@@ -241,8 +247,12 @@ export function DesktopGrid({ date }: { date: string }) {
             pos={{ startMin: startMin, lengthMin }}
             dayStart={a}
             isTop={tops.some((x) => x.id === t.id)}
-            past={t.done || date < today || (isToday && startMin + lengthMin <= nowMin)}
-            live={t.id === live?.id}
+            past={
+              t.done ||
+              date < today ||
+              (isToday && (t.id === held ? t.startMin + t.lengthMin : startMin + lengthMin) <= nowMin)
+            }
+            live={t.id === (t.id === held ? heldLive : live)?.id}
             settings={settings}
             scroller={scroller}
             onPreview={setPreview}
