@@ -87,7 +87,7 @@ Server:        Fastify ── better-sqlite3 (/data/timebly.db)
 
 ```
 src/shared/   domain rules, time math, HLC, merge and conflict resolution, zod schemas (client + server)
-src/server/   Fastify app, SQLite store and migrations, sync API, SSE hub, CSV export
+src/server/   Fastify app, SQLite store and migrations, sync API, SSE hub, CSV/JSON export and import
 src/client/   React app: lib/ (replica, sync engine, actions, stores), components/, timeline/, views/
 tests/        API tests (Vitest) and end-to-end tests (Playwright), including two-device sync
 design/       interactive mockup (UI source of truth)

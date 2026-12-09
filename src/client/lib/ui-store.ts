@@ -6,6 +6,7 @@ export type SheetState =
   | { kind: 'box'; id: string }
   | { kind: 'slot'; startMin: number }
   | { kind: 'settings' }
+  | { kind: 'import' }
   | { kind: 'pending' };
 export type Tab = 'hoy' | 'plan' | 'review';
 export type TimelineView = 'compact' | 'extended';

@@ -97,11 +97,13 @@ export function SettingsBody({
   settings: s,
   onChange,
   onNotify,
+  onImport,
 }: {
   settings: Settings;
   onChange: (update: SettingsUpdate) => void;
   /** Turning a notification on needs this device's permission and subscription first. */
   onNotify: (key: NotifyKey, on: boolean) => void;
+  onImport?: () => void;
 }) {
   const set = (update: SettingsUpdate) => onChange(update);
   return (
@@ -185,13 +187,27 @@ export function SettingsBody({
       </div>
       <div className="sgrp">
         <div className="sgt">Datos</div>
-        <a className="srow" href="/api/export.csv" download="timebly.csv">
+        <a className="srow" href="/api/export.json" download>
           <span>
             <b>Exportar mis datos</b>
-            <small>Tareas y cajas en CSV</small>
+            <small>Copia completa en JSON, para importarla después</small>
           </span>
           <span className="chev">›</span>
         </a>
+        <a className="srow" href="/api/export.csv" download="timebly.csv">
+          <span>
+            <b>Exportar en CSV</b>
+            <small>Tareas y cajas para hojas de cálculo</small>
+          </span>
+          <span className="chev">›</span>
+        </a>
+        <button type="button" className="srow" onClick={onImport}>
+          <span>
+            <b>Importar datos</b>
+            <small>Restaura una copia JSON de Timebly</small>
+          </span>
+          <span className="chev">›</span>
+        </button>
       </div>
       <p className="mut sver">Timebly {VERSION}</p>
     </>
@@ -212,6 +228,7 @@ async function applyUpdate(update: SettingsUpdate): Promise<void> {
 export function SettingsSheet() {
   const settings = useSettings();
   const close = useUi((s) => s.closeSheet);
+  const openSheet = useUi((s) => s.openSheet);
   return (
     <Sheet
       label="Ajustes"
@@ -228,6 +245,7 @@ export function SettingsSheet() {
     >
       <SettingsBody
         settings={settings}
+        onImport={() => openSheet({ kind: 'import' })}
         onChange={(update) => void enqueue(() => applyUpdate(update))}
         onNotify={async (key, on) => {
           if (on) {

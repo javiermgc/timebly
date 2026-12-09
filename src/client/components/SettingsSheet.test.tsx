@@ -31,12 +31,18 @@ describe('SettingsBody', () => {
     expect(applied(onChange, DEFAULT_SETTINGS).theme).toBe('light');
   });
 
-  it('offers the CSV export', () => {
-    render(<SettingsBody settings={DEFAULT_SETTINGS} onChange={vi.fn()} onNotify={vi.fn()} />);
+  it('offers the JSON and CSV exports and the import', () => {
+    const onImport = vi.fn();
+    render(
+      <SettingsBody settings={DEFAULT_SETTINGS} onChange={vi.fn()} onNotify={vi.fn()} onImport={onImport} />,
+    );
     expect(screen.getByRole('link', { name: /Exportar mis datos/ })).toHaveAttribute(
       'href',
-      '/api/export.csv',
+      '/api/export.json',
     );
+    expect(screen.getByRole('link', { name: /Exportar en CSV/ })).toHaveAttribute('href', '/api/export.csv');
+    fireEvent.click(screen.getByRole('button', { name: /Importar datos/ }));
+    expect(onImport).toHaveBeenCalled();
   });
 
   it('routes notification toggles through onNotify and steps the reminder hour', () => {

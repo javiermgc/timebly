@@ -46,6 +46,25 @@ export const S = {
   offline: (n: number) =>
     n ? `Sin conexión · ${n} ${n === 1 ? 'cambio pendiente' : 'cambios pendientes'}` : 'Sin conexión',
   syncing: 'Sincronizando…',
+  importer: {
+    error: {
+      not_json: 'Ese fichero no es un JSON. Elige la copia que descargaste con «Exportar mis datos».',
+      not_backup:
+        'Ese fichero no es una copia de Timebly. Elige la que descargaste con «Exportar mis datos».',
+      unsupported_version:
+        'Esta copia es de una versión más nueva de Timebly. Actualiza la app e inténtalo otra vez.',
+      invalid: 'La copia está dañada o incompleta. No se ha importado nada.',
+      offline: 'Sin conexión. Importar necesita conectar con el servidor; no se ha importado nada.',
+      failed: 'No se pudo importar. No se ha cambiado nada; inténtalo de nuevo.',
+    },
+    file: (n: number, date: string) => `${n} ${tareas(n)} · copia del ${date}`,
+    summary: (added: number, updated: number, skipped: number) =>
+      [
+        `${added} ${added === 1 ? 'añadida' : 'añadidas'}`,
+        `${updated} ${updated === 1 ? 'actualizada' : 'actualizadas'}`,
+        `${skipped} ${skipped === 1 ? 'omitida' : 'omitidas'}`,
+      ].join(' · '),
+  },
   tareas,
   lower,
 };

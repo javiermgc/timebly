@@ -59,7 +59,7 @@ export function buildApp(opts: AppOptions): FastifyInstance {
     return { ok: true };
   });
   app.register(syncRoutes(store, hub, now));
-  app.register(exportRoutes(store));
+  app.register(exportRoutes(store, hub, now));
   app.register(pushRoutes(push));
 
   if (opts.staticDir) {
