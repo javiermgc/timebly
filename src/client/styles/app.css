@@ -478,6 +478,33 @@ body.app.lt {
 }
 
 /* week strip */
+.weekbox {
+  position: relative;
+}
+/* fades the pills under the "back to today" button so it reads as floating over the strip edge */
+.weekbox[data-today]::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 110px;
+  pointer-events: none;
+}
+.weekbox[data-today='left']::before {
+  left: -18px;
+  background: linear-gradient(to right, var(--bg) 55%, transparent);
+}
+.weekbox[data-today='right']::before {
+  right: -18px;
+  background: linear-gradient(to left, var(--bg) 55%, transparent);
+}
+.wkw .weekbox[data-today='left']::before {
+  left: 0;
+}
+.wkw .weekbox[data-today='right']::before {
+  right: 0;
+}
 .week {
   position: relative;
   display: flex;
@@ -562,6 +589,50 @@ body.app.lt {
 .pill.on i em {
   background: #1d0f0a;
   opacity: 0.55;
+}
+/* floating "back to today" pill, anchored to the edge of the strip that today lies beyond */
+.tback {
+  position: absolute;
+  top: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent);
+  background: var(--s1);
+  color: var(--acc);
+  font-size: 13px;
+  font-weight: 700;
+  animation: tback-in 0.18s ease-out;
+}
+.tback svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tback.left {
+  left: 0;
+  padding-left: 8px;
+}
+.tback.right {
+  right: 0;
+  padding-right: 8px;
+}
+.tback:hover {
+  background: color-mix(in srgb, var(--acc) 14%, var(--s1));
+}
+@keyframes tback-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
 }
 
 section h3,
@@ -1955,8 +2026,11 @@ section h3:has(.tlt) {
   gap: 8px;
   margin-top: 14px;
 }
-.wkw .week {
+.wkw .weekbox {
   flex: 1;
+  min-width: 0;
+}
+.wkw .week {
   margin: 0;
   padding: 6px 4px 12px;
 }
@@ -2394,6 +2468,9 @@ section h3:has(.tlt) {
   * {
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  .tback {
+    animation: none;
   }
 }
 
