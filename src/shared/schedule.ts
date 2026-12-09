@@ -26,7 +26,10 @@ export const findOverlap = <T extends Placed>(
 ): Boxed<T> | undefined =>
   sortedBoxes(tasks).find((t) => (candidate.id == null || t.id !== candidate.id) && overlaps(t, candidate));
 
-/** Start minutes (30-minute steps) where a box of `lengthMin` fits without overlapping. */
+/**
+ * Start minutes where a box of `lengthMin` fits without overlapping. Steps of 30 minutes, or 15 for
+ * boxes shorter than 30 so they can fill quarter-hour gaps.
+ */
 export const freeSlots = (
   tasks: readonly Placed[],
   lengthMin: number,
@@ -34,9 +37,10 @@ export const freeSlots = (
   opts: { fromMin?: number; limit?: number; ignoreId?: string } = {},
 ): number[] => {
   const [a, z] = dayBounds(s);
-  const first = Math.max(a, opts.fromMin == null ? a : Math.ceil(opts.fromMin / 30) * 30);
+  const step = lengthMin < 30 ? 15 : 30;
+  const first = Math.max(a, opts.fromMin == null ? a : Math.ceil(opts.fromMin / step) * step);
   const out: number[] = [];
-  for (let m = first; m + lengthMin <= z; m += 30) {
+  for (let m = first; m + lengthMin <= z; m += step) {
     if (!findOverlap(tasks, { id: opts.ignoreId, startMin: m, lengthMin })) out.push(m);
     if (opts.limit != null && out.length >= opts.limit) break;
   }

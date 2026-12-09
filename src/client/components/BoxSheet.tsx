@@ -10,7 +10,7 @@ import { showToast } from '../lib/toast.ts';
 import { useUi } from '../lib/ui-store.ts';
 import { Sheet } from './Sheet.tsx';
 
-const PRESETS = [30, 60, 90, 120];
+const PRESETS = [15, 30, 60, 90, 120];
 const clampDuration = (v: number) => Math.min(600, Math.max(15, Math.round(v / 5) * 5));
 
 interface PickerProps {
