@@ -25,6 +25,7 @@ export const zTaskFields = z
     done: z.boolean(),
     top: z.boolean(),
     carried: z.boolean(),
+    carriedFrom: zDate.nullable(),
     dropped: z.boolean(),
     createdAt: z.iso.datetime(),
   })

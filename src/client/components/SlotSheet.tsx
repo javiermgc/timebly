@@ -1,4 +1,4 @@
-import { freeLength } from '../../shared/schedule.ts';
+import { findOverlap, freeLength } from '../../shared/schedule.ts';
 import { formatDuration, hm } from '../../shared/time.ts';
 import { app } from '../lib/app.ts';
 import { useDayTasks, useSettings } from '../lib/hooks.ts';
@@ -16,6 +16,19 @@ export function SlotSheet({ startMin }: { startMin: number }) {
   const max = freeLength(tasks, startMin, settings);
   const len = Math.min(settings.defaultDuration, max);
   const unboxed = tasks.filter((t) => t.startMin == null && !t.done);
+  // Last line of defence: never offer to box a task inside an existing box.
+  const busy = findOverlap(tasks, { startMin, lengthMin: 1 });
+  if (busy) {
+    return (
+      <Sheet label="Asignar caja" onClose={close}>
+        <h4>Hueco ocupado</h4>
+        <p className="mut">{S.slotBusy(busy.title, busy.startMin, busy.lengthMin)}</p>
+        <button type="button" className="ghost" onClick={close}>
+          Cerrar
+        </button>
+      </Sheet>
+    );
+  }
   return (
     <Sheet label="Asignar caja" onClose={close}>
       <h4>¿Qué va a las {hm(startMin)}?</h4>

@@ -138,6 +138,22 @@ describe('desktop', () => {
     expect(title.textContent).toBe('Correo urgente');
   });
 
+  it('offers no slot under a box, the time gutter included', async () => {
+    const user = userEvent.setup();
+    await seed(); // Informe 09:00–10:00
+    render(<App />);
+    await gridBox('Informe');
+    for (const t of ['09:00', '09:15', '09:30', '09:45']) {
+      expect(screen.queryByRole('button', { name: `Hueco ${t}` })).toBeNull();
+    }
+    expect(screen.getByRole('button', { name: 'Hueco 08:45' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hueco 10:00' })).toBeInTheDocument();
+    const under = document.querySelectorAll<HTMLElement>('.tg .sl.occ');
+    expect(under).toHaveLength(8); // Informe and Gimnasio, four slots each
+    await user.click(under[0]!);
+    expect(useUi.getState().sheet).toBeNull();
+  });
+
   it('navigates days from the header, the week strip and the month picker', async () => {
     const user = userEvent.setup();
     render(<App />);

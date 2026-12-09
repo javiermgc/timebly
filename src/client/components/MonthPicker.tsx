@@ -59,7 +59,7 @@ export function MonthPicker({ selected, today, onSelect }: Props) {
           <button
             key={name}
             type="button"
-            className={[i === m && 'on', i === tx.getMonth() && y === tx.getFullYear() && 'now']
+            className={[i === m && 'on', i === tx.getMonth() && y === tx.getFullYear() && 'cur']
               .filter(Boolean)
               .join(' ')}
             onClick={() => setM(i)}
@@ -79,7 +79,7 @@ export function MonthPicker({ selected, today, onSelect }: Props) {
           <button
             key={d}
             type="button"
-            className={[d === selected && 'on', d === today && 'now'].filter(Boolean).join(' ')}
+            className={[d === selected && 'on', d === today && 'cur'].filter(Boolean).join(' ')}
             onClick={() => onSelect(d)}
           >
             {toDate(d).getDate()}

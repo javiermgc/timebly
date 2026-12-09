@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDrag } from '@use-gesture/react';
+import { carriedDays } from '../../shared/review.ts';
 import type { Task } from '../../shared/types.ts';
 import { app } from '../lib/app.ts';
 import { dnd } from '../lib/dnd.ts';
+import { S } from '../lib/strings.ts';
 import { useUi } from '../lib/ui-store.ts';
 import { IconPencil } from './icons.tsx';
 import { TimeChip } from './TimeChip.tsx';
@@ -120,7 +122,7 @@ export function DumpRow({ task: t, desktop }: { task: Task; desktop: boolean }) 
           }}
         >
           {t.title}
-          {t.carried && !editing && <em>↻ de ayer</em>}
+          {t.carried && !editing && <em>↻ {S.carried(carriedDays(t) ?? 1)}</em>}
         </span>
         <button
           type="button"

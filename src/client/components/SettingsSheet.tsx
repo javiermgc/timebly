@@ -213,13 +213,19 @@ export function SettingsSheet() {
   const settings = useSettings();
   const close = useUi((s) => s.closeSheet);
   return (
-    <Sheet label="Ajustes" full onClose={close}>
-      <div className="shd">
-        <h4>Ajustes</h4>
-        <button type="button" className="x" aria-label="Cerrar" onClick={close}>
-          <IconClose />
-        </button>
-      </div>
+    <Sheet
+      label="Ajustes"
+      full
+      onClose={close}
+      header={
+        <div className="shd">
+          <h4>Ajustes</h4>
+          <button type="button" className="x" aria-label="Cerrar" onClick={close}>
+            <IconClose />
+          </button>
+        </div>
+      }
+    >
       <SettingsBody
         settings={settings}
         onChange={(update) => void enqueue(() => applyUpdate(update))}

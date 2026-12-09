@@ -18,6 +18,7 @@ const task = (
   done,
   top: false,
   carried: false,
+  carriedFrom: null,
   createdAt: '2026-12-01T08:00:00.000Z',
 });
 

@@ -16,6 +16,7 @@ const task = (id: string, title: string, startMin: number | null, lengthMin = 60
   done: false,
   top: false,
   carried: false,
+  carriedFrom: null,
   createdAt: '2026-12-01T08:00:00.000Z',
 });
 

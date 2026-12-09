@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { carriedDays } from '../../shared/review.ts';
 import { dayBounds, sortedBoxes } from '../../shared/schedule.ts';
 import { formatDuration, hm } from '../../shared/time.ts';
 import type { Settings, Task } from '../../shared/types.ts';
@@ -19,6 +20,8 @@ import {
   nearestRow,
   timelineEntries,
 } from './now-marker.ts';
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** px per minute: 15 min = 72 px, room for the time line and a two-line title. */
 export const MPX = 4.8;
@@ -153,7 +156,7 @@ function TimelineRow({
               <span className="ist">★ Top {topIndex + 1}</span>
             </>
           )}
-          {t.carried && ' · ↻ De ayer'}
+          {t.carried && ` · ↻ ${capitalize(S.carried(carriedDays(t) ?? 1))}`}
           <em className="ah">{live ? ' · Ahora' : ''}</em>
         </small>
         <b

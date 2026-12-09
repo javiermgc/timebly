@@ -195,17 +195,26 @@ export function DesktopGrid({ date }: { date: string }) {
   const slots = [];
   for (let i = 0; i < (z - a) / 15; i++) {
     const m = a + i * 15;
+    const cls = `sl${i % 4 === 2 ? ' h' : i % 2 ? ' q' : ''}`;
+    const label = i % 4 ? null : <span>{hm(m)}</span>;
+    // A slot under a box (any part of it, the time gutter included) only draws the grid line: no "+ caja".
     slots.push(
-      <button
-        key={m}
-        type="button"
-        className={`sl${i % 4 === 2 ? ' h' : i % 2 ? ' q' : ''}`}
-        style={{ top: (i * SLOT) / 2 }}
-        aria-label={`Hueco ${hm(m)}`}
-        onClick={() => openSheet({ kind: 'slot', startMin: m })}
-      >
-        {i % 4 ? null : <span>{hm(m)}</span>}
-      </button>,
+      findOverlap(tasks, { startMin: m, lengthMin: 15 }) ? (
+        <div key={m} className={`${cls} occ`} style={{ top: (i * SLOT) / 2 }} aria-hidden="true">
+          {label}
+        </div>
+      ) : (
+        <button
+          key={m}
+          type="button"
+          className={cls}
+          style={{ top: (i * SLOT) / 2 }}
+          aria-label={`Hueco ${hm(m)}`}
+          onClick={() => openSheet({ kind: 'slot', startMin: m })}
+        >
+          {label}
+        </button>
+      ),
     );
   }
 

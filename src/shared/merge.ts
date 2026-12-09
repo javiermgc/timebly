@@ -11,13 +11,15 @@ import {
 } from './types.ts';
 
 const REQUIRED_ON_CREATE: TaskField[] = ['date', 'title', 'lengthMin', 'color', 'createdAt'];
-const CREATE_DEFAULTS: Pick<TaskFields, 'startMin' | 'done' | 'top' | 'carried' | 'dropped'> = {
-  startMin: null,
-  done: false,
-  top: false,
-  carried: false,
-  dropped: false,
-};
+const CREATE_DEFAULTS: Pick<TaskFields, 'startMin' | 'done' | 'top' | 'carried' | 'carriedFrom' | 'dropped'> =
+  {
+    startMin: null,
+    done: false,
+    top: false,
+    carried: false,
+    carriedFrom: null,
+    dropped: false,
+  };
 
 const newer = (incoming: string, current: string | undefined) => current == null || incoming > current;
 
