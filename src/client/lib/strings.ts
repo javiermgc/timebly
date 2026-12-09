@@ -12,6 +12,14 @@ export const S = {
     error: 'No se pudieron activar los avisos. Inténtalo de nuevo.',
   },
   update: 'Actualizar',
+  top: {
+    summary: (done: number, total: number) => `Top 3 · ${done}/${total} hechas`,
+    next: (title: string, startMin: number | null) =>
+      `Siguiente: ${title}${startMin == null ? '' : ` · ${hm(startMin)}`}`,
+    allDone: 'Todo hecho',
+    empty: 'Elige tus 3 prioridades',
+    emptyHint: 'Marca ★ en el brain dump',
+  },
   undo: 'Deshacer',
   restore: 'Recuperar',
   saved: 'Tarea guardada',

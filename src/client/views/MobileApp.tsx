@@ -1,5 +1,6 @@
 import { AddTaskForm } from '../components/AddTaskForm.tsx';
 import { BrainDump } from '../components/BrainDump.tsx';
+import { CollapsibleTopThree } from '../components/CollapsibleTopThree.tsx';
 import { DateDropdown, MobileDayHeader } from '../components/DayHeader.tsx';
 import { EmptyDay } from '../components/EmptyDay.tsx';
 import { PendingBanner } from '../components/PendingBanner.tsx';
@@ -35,13 +36,7 @@ function TodayView() {
       <MobileDayHeader />
       {selected === today && <PendingBanner />}
       {tasks.length ? (
-        <section>
-          <h3>
-            Top 3 {selected === today ? 'de hoy' : 'del día'}
-            <span>Lo que sí o sí</span>
-          </h3>
-          <TopThree date={selected} checkable />
-        </section>
+        <CollapsibleTopThree date={selected} isToday={selected === today} />
       ) : (
         <EmptyDay date={selected} />
       )}
