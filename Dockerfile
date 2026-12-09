@@ -25,7 +25,7 @@ RUN npm run build \
 # --- runtime: Node runs the server's TypeScript directly (native type stripping) ---
 FROM node:26-bookworm-slim AS runtime
 ENV NODE_ENV=production \
-    PORT=8080 \
+    PORT=9889 \
     HOST=0.0.0.0 \
     DATABASE_PATH=/data/timebly.db \
     LOG_LEVEL=info \
@@ -46,7 +46,7 @@ COPY --from=build /app/src/shared ./src/shared
 RUN mkdir /data && chown node:node /data
 USER node
 VOLUME /data
-EXPOSE 8080
+EXPOSE 9889
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||9889)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "src/server/index.ts"]

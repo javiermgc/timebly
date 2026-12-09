@@ -22,7 +22,7 @@ say so; nothing moves by itself.
 
 ```sh
 docker compose up -d --build
-# → http://127.0.0.1:8080  (data in the `timebly-data` volume)
+# → http://127.0.0.1:9889  (data in the `timebly-data` volume)
 ```
 
 Put it behind your reverse proxy with HTTPS before using it from a phone: the PWA install and the service
@@ -35,7 +35,7 @@ Requires Node.js 22 (the server runs its TypeScript directly with Node's type st
 
 ```sh
 npm ci
-npm run dev        # API on :8080 (watch mode) + Vite on :5173 with /api proxied
+npm run dev        # API on :9889 (watch mode) + Vite on :5173 with /api proxied
 ```
 
 | Script                               | What it does                                                               |

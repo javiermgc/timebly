@@ -3,9 +3,10 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { buildApp } from './app.ts';
 import { openDb } from './db.ts';
+import { resolvePort } from './port.ts';
 
 const env = process.env;
-const port = Number(env.PORT ?? 8080);
+const port = resolvePort(env);
 const host = env.HOST ?? '0.0.0.0';
 const defaultStatic = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist/client');
 const staticDir = env.STATIC_DIR ?? defaultStatic;

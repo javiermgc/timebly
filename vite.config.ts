@@ -2,6 +2,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
+import { resolvePort } from './src/server/port.ts';
+
+// The dev proxy follows the API's PORT so `npm run dev` keeps working with a custom port.
+const api = `http://127.0.0.1:${resolvePort(process.env)}`;
 
 export default defineConfig({
   root: 'src/client',
@@ -46,8 +50,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': { target: 'http://127.0.0.1:8080', changeOrigin: false },
-      '/healthz': 'http://127.0.0.1:8080',
+      '/api': { target: api, changeOrigin: false },
+      '/healthz': api,
     },
   },
 });
