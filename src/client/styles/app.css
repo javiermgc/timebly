@@ -1052,6 +1052,13 @@ section h3:has(.tlt) {
   color: var(--acc);
   font-weight: 700;
 }
+.bd .cy {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--mut);
+  white-space: nowrap;
+}
 .bd b {
   display: block;
   font-size: 16px;

@@ -161,7 +161,6 @@ function TimelineRow({
               <span className="ist">★ Top {topIndex + 1}</span>
             </>
           )}
-          {t.carried && ` · ↻ ${capitalize(S.carried(carriedDays(t) ?? 1))}`}
           <em className="ah">{live ? ' · Ahora' : ''}</em>
         </small>
         <b
@@ -173,6 +172,7 @@ function TimelineRow({
         >
           {t.title}
         </b>
+        {t.carried && <span className="cy">↻ {capitalize(S.carried(carriedDays(t) ?? 1))}</span>}
       </div>
       <button
         type="button"
