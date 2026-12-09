@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/types.ts';
+import { useFeedbackPrefs } from '../lib/feedback.ts';
 import { SettingsBody, type SettingsUpdate } from './SettingsSheet.tsx';
 
 /** Applies every update the body emitted to `base`, in order, like the sheet's queue does. */
@@ -55,5 +56,29 @@ describe('SettingsBody', () => {
     expect(applied(onChange, { ...DEFAULT_SETTINGS, reviewHour: 23 }).reviewHour).toBe(23);
     fireEvent.click(screen.getByRole('button', { name: 'Hora del recordatorio: menos' }));
     expect(applied(onChange, { ...DEFAULT_SETTINGS, reviewHour: 23 }).reviewHour).toBe(22);
+  });
+
+  it('toggles sound and vibration on this device, both on by default', () => {
+    const vibrate = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    const onChange = vi.fn();
+    render(<SettingsBody settings={DEFAULT_SETTINGS} onChange={onChange} onNotify={vi.fn()} />);
+    const sound = screen.getByRole('switch', { name: /Sonidos/ });
+    const vib = screen.getByRole('switch', { name: /Vibración/ });
+    expect(sound).toHaveAttribute('aria-checked', 'true');
+    expect(vib).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(sound);
+    fireEvent.click(vib);
+    expect(useFeedbackPrefs.getState()).toMatchObject({ sound: false, vibration: false });
+    expect(screen.getByRole('switch', { name: /Sonidos/ })).toHaveAttribute('aria-checked', 'false');
+    expect(onChange).not.toHaveBeenCalled();
+    useFeedbackPrefs.getState().set({ sound: true, vibration: true });
+    delete (navigator as { vibrate?: unknown }).vibrate;
+  });
+
+  it('hides the vibration switch where the browser cannot vibrate', () => {
+    render(<SettingsBody settings={DEFAULT_SETTINGS} onChange={vi.fn()} onNotify={vi.fn()} />);
+    expect(screen.getByRole('switch', { name: /Sonidos/ })).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: /Vibración/ })).toBeNull();
   });
 });

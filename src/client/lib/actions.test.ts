@@ -10,8 +10,9 @@ const setup = () => {
   const db = new TimeblyDB(`actions-${++n}`);
   const hlc = new Hlc('dev');
   const schedule = vi.fn();
-  const app = createActions({ db, tick: () => hlc.tick(), schedule });
-  return { db, app, schedule };
+  const cue = vi.fn();
+  const app = createActions({ db, tick: () => hlc.tick(), schedule, cue });
+  return { db, app, schedule, cue };
 };
 const toast = () => useToast.getState().toast;
 beforeEach(() => useToast.setState({ toast: null }));
@@ -143,5 +144,24 @@ describe('actions', () => {
     expect(toast()?.action?.label).toBe('Recuperar');
     await toast()!.action!.run();
     expect((await db.tasks.get(a))?.dropped).toBe(false);
+  });
+
+  it('cues completions and rejected actions', async () => {
+    const { app, cue } = setup();
+    const a = (await app.addTask('2026-12-01', 'A'))!;
+    const b = (await app.addTask('2026-12-01', 'B'))!;
+    await app.toggleDone(a);
+    expect(cue).toHaveBeenLastCalledWith('taskDone');
+    cue.mockClear();
+    await app.toggleDone(a);
+    expect(cue).not.toHaveBeenCalled();
+    await app.update(b, { startMin: 600, lengthMin: 60 });
+    await app.toggleDone(b);
+    expect(cue).toHaveBeenLastCalledWith('boxDone');
+    await app.update(a, { startMin: 630 });
+    expect(cue).toHaveBeenLastCalledWith('error');
+    const c = (await app.addTask('2026-11-30', 'C'))!;
+    await app.pendingDone(c);
+    expect(cue).toHaveBeenLastCalledWith('taskDone');
   });
 });

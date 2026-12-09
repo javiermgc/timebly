@@ -10,6 +10,7 @@ import { useClock } from '../lib/clock.ts';
 import { selectLive, selectTops, useDayTasks, useSettings } from '../lib/hooks.ts';
 import { S } from '../lib/strings.ts';
 import { showToast } from '../lib/toast.ts';
+import { cue } from '../lib/feedback.ts';
 import { useUi } from '../lib/ui-store.ts';
 import { attachLongPress } from './mobile-drag.ts';
 import {
@@ -215,11 +216,14 @@ export function MobileTimeline({ date, expanded = false }: { date: string; expan
     onStart: (id) => setDrag({ id, phase: 'drag' }),
     onDrop: (t, startMin, hit, flyTop) => {
       if (hit) {
+        cue('error');
         showToast(S.overlapRevertTask(hit.title));
         setDrag({ id: t.id, phase: 'hold' });
       } else if (startMin !== t.startMin) {
         setDrag({ id: t.id, phase: 'hold', flyTop, startMin });
-        void app.update(t.id, { startMin }, { undoLabel: S.moved(t.title, startMin, t.lengthMin) });
+        void app
+          .update(t.id, { startMin }, { undoLabel: S.moved(t.title, startMin, t.lengthMin) })
+          .then((ok) => ok && cue('drop'));
       } else setDrag({ id: t.id, phase: 'hold', flyTop, startMin });
     },
   };

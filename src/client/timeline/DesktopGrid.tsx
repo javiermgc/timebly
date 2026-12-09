@@ -9,6 +9,7 @@ import { dnd } from '../lib/dnd.ts';
 import { selectLive, selectTops, useDayTasks, useSettings } from '../lib/hooks.ts';
 import { S } from '../lib/strings.ts';
 import { showToast } from '../lib/toast.ts';
+import { cue } from '../lib/feedback.ts';
 import { useUi } from '../lib/ui-store.ts';
 import { attachBoxDrag } from './grid-drag.ts';
 import { boxRect, dropPos, edgeVelocity, initialScroll, minToY, SLOT } from './grid-geometry.ts';
@@ -143,6 +144,7 @@ export function DesktopGrid({ date }: { date: string }) {
     const hit = findOverlap(tasks, { id: t.id, startMin, lengthMin });
     if (hit) {
       setPreview(null);
+      cue('error');
       return showToast(S.overlapRevert(hit.title));
     }
     const ok = await app.update(
@@ -150,7 +152,8 @@ export function DesktopGrid({ date }: { date: string }) {
       { startMin, lengthMin },
       { undoLabel: S.moved(t.title, startMin, lengthMin) },
     );
-    if (!ok) setPreview(null);
+    if (ok) cue('drop');
+    else setPreview(null);
   };
 
   const ghostAt = (clientY: number): [number, number] | null => {
@@ -239,7 +242,10 @@ export function DesktopGrid({ date }: { date: string }) {
           dnd.taskId = null;
           if (!t || !g) return;
           e.preventDefault();
-          await app.update(t.id, { startMin: g[0], lengthMin: g[1] }, { undoLabel: S.boxed(t.title, g[0]) });
+          if (
+            await app.update(t.id, { startMin: g[0], lengthMin: g[1] }, { undoLabel: S.boxed(t.title, g[0]) })
+          )
+            cue('drop');
         }}
       >
         {slots}

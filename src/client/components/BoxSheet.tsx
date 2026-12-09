@@ -7,6 +7,7 @@ import { useClock } from '../lib/clock.ts';
 import { useDayTasks, useSettings, useTask } from '../lib/hooks.ts';
 import { S } from '../lib/strings.ts';
 import { showToast } from '../lib/toast.ts';
+import { cue } from '../lib/feedback.ts';
 import { useUi } from '../lib/ui-store.ts';
 import { Sheet } from './Sheet.tsx';
 
@@ -34,9 +35,17 @@ export function BoxPicker({ task, tasks, settings, fromMin, onPlace }: PickerPro
   const placeCustom = () => {
     if (!/^\d{2}:\d{2}$/.test(time)) return;
     const m = parseHm(time);
-    if (!fitsInDay(m, len, settings)) return showToast(S.outOfRange(a, z));
-    const hit = findOverlap(tasks, { id: task.id, startMin: m, lengthMin: len });
-    if (hit) return showToast(S.overlapWith(hit.title, hit.startMin, hit.lengthMin));
+    const fits = fitsInDay(m, len, settings);
+    const hit = fits ? findOverlap(tasks, { id: task.id, startMin: m, lengthMin: len }) : undefined;
+    const err = !fits
+      ? S.outOfRange(a, z)
+      : hit
+        ? S.overlapWith(hit.title, hit.startMin, hit.lengthMin)
+        : null;
+    if (err) {
+      cue('error');
+      return showToast(err);
+    }
     onPlace(m, len);
   };
 

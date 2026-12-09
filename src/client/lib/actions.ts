@@ -11,6 +11,7 @@ import {
   type TaskRecord,
 } from '../../shared/types.ts';
 import type { TimeblyDB } from './db.ts';
+import type { Cue } from './feedback.ts';
 import { S } from './strings.ts';
 import { showToast } from './toast.ts';
 
@@ -22,6 +23,8 @@ export interface ActionDeps {
   schedule: () => void;
   now?: () => Date;
   uuid?: () => string;
+  /** Sound/vibration cue for completions and rejected actions. */
+  cue?: (c: Cue) => void;
 }
 
 export type Fields = Partial<TaskFields>;
@@ -40,6 +43,7 @@ export function createActions(deps: ActionDeps) {
   const { db, tick, schedule } = deps;
   const now = deps.now ?? (() => new Date());
   const uuid = deps.uuid ?? (() => crypto.randomUUID());
+  const cue = deps.cue ?? (() => undefined);
 
   const taskOp = (id: string, fields: Fields): TaskOp => ({
     opId: uuid(),
@@ -101,6 +105,7 @@ export function createActions(deps: ActionDeps) {
       if (!opts.trusted) {
         const err = await check(rec, u.fields);
         if (err) {
+          cue('error');
           showToast(err);
           return false;
         }
@@ -148,7 +153,9 @@ export function createActions(deps: ActionDeps) {
 
     async toggleDone(id: string) {
       const rec = await get(id);
-      if (rec) await update(id, { done: !rec.done }, { trusted: true });
+      if (!rec) return;
+      if ((await update(id, { done: !rec.done }, { trusted: true })) && !rec.done)
+        cue(rec.startMin == null ? 'taskDone' : 'boxDone');
     },
 
     async toggleTop(id: string) {
@@ -187,7 +194,7 @@ export function createActions(deps: ActionDeps) {
     },
 
     async pendingDone(id: string) {
-      await update(id, { done: true }, { trusted: true });
+      if (await update(id, { done: true }, { trusted: true })) cue('taskDone');
     },
 
     async pendingToToday(id: string, today: string) {

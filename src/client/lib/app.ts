@@ -1,6 +1,7 @@
 // Process-wide singletons: the local replica, the sync engine and the user actions.
 import { createActions } from './actions.ts';
 import { TimeblyDB } from './db.ts';
+import { cue } from './feedback.ts';
 import { SyncEngine } from './sync.ts';
 import { showNotice } from './toast.ts';
 
@@ -10,6 +11,7 @@ export const app = createActions({
   db,
   tick: () => engine.tick(),
   schedule: () => engine.schedule(),
+  cue,
 });
 
 export async function startApp(): Promise<void> {
