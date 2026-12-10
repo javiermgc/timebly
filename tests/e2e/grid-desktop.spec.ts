@@ -59,6 +59,32 @@ test('drop a brain dump task onto the grid', async ({ page }) => {
   await expect(leer.locator('.dr')).toHaveClass(/bx/);
 });
 
+test('the dragged box stays on top and keeps its look while crossing the now marker', async ({ page }) => {
+  await open(page, new Date('2026-12-01T11:00:00+01:00'));
+  const post = box(page, 'Escribir el post del blog'); // 11:00–12:00, live and touching the marker
+  await post.scrollIntoViewIfNeeded();
+  await expect(post).toHaveClass(/live/);
+  const r = (await post.boundingBox())!;
+  const x = r.x + r.width / 2;
+  const y = r.y + 20;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 35, { steps: 4 });
+  await page.mouse.move(x, y - 70, { steps: 4 }); // 09:45–10:45: over «Revisión», before the marker
+  await expect(post.locator('small')).toContainText('09:45–10:45');
+  await expect(post).toHaveClass(/live/);
+  await expect(post).not.toHaveClass(/past/);
+  // Hit-test the part that overlaps «Revisión» (a string keeps the node typecheck free of DOM types).
+  const onTop = await page.evaluate(`(() => {
+    const el = document.querySelector('.gb[data-dragging]');
+    const b = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(b.left + b.width / 2, b.bottom - 6));
+  })()`);
+  expect(onTop).toBe(true);
+  await page.mouse.up();
+  await expect(page.locator('#toast')).toContainText('Se solaparía con «Revisión de diseño con el equipo»');
+});
+
 test('clicking the left strip of a box does not offer to create one on top of it', async ({ page }) => {
   await open(page);
   const rev = box(page, 'Revisión de diseño con el equipo'); // 10:00–11:00

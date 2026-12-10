@@ -2162,7 +2162,7 @@ section h3:has(.tlt) {
   touch-action: none;
   user-select: none;
 }
-.gb.drag {
+.gb[data-dragging] {
   cursor: grabbing;
   z-index: 6;
   box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.55);

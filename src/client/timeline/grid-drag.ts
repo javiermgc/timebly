@@ -66,7 +66,9 @@ export function attachBoxDrag(el: HTMLElement, opts: Opts): () => void {
       } catch {
         /* pointer already gone */
       }
-      el.classList.add('drag');
+      // A data attribute, not a class: React rewrites className whenever the box's own classes change
+      // mid-drag (crossing "now", shrinking to 15 min), which would drop the dragged box back under the rest.
+      el.dataset.dragging = '';
       g.moved = true;
     }
     g.cy = e.clientY;
@@ -83,7 +85,7 @@ export function attachBoxDrag(el: HTMLElement, opts: Opts): () => void {
     removeEventListener('pointermove', move);
     removeEventListener('pointerup', end);
     removeEventListener('pointercancel', end);
-    el.classList.remove('drag');
+    delete el.dataset.dragging;
     if (!moved) return;
     const swallow = (c: Event) => {
       c.stopPropagation();
