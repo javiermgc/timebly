@@ -19,29 +19,3 @@ minor, `!` or a `BREAKING CHANGE:` footer → major. `build`, `chore`, `ci`, `do
 
 Configuration: `release-please-config.json` (changelog sections, `bootstrap-sha` = the last commit
 before automated releases) and `.release-please-manifest.json` (the current version).
-
-## One-time GitHub setup
-
-### Release GitHub App
-
-Release PRs opened with the default `GITHUB_TOKEN` don't trigger CI, so release-please uses a token
-from a small GitHub App. Until it is configured the `Release PR` job is skipped.
-
-1. GitHub → Settings → Developer settings → GitHub Apps → **New GitHub App**. Name it e.g.
-   `timebly-release`, set the homepage to the repository URL and untick **Webhook → Active**.
-2. Repository permissions: **Contents: Read and write**, **Pull requests: Read and write** (Metadata:
-   Read is mandatory). Nothing else. Installable only on this account.
-3. On the App page note the **Client ID**, then **Private keys → Generate a private key** (.pem).
-4. **Install App** on `javiermgc/timebly` only.
-5. Repository → Settings → Secrets and variables → Actions:
-   - variable `RELEASE_APP_CLIENT_ID` = the Client ID;
-   - secret `RELEASE_APP_PRIVATE_KEY` = the full contents of the .pem file (then delete the file).
-
-### Repository settings
-
-- **General → Pull Requests:** allow squash merging only, with _Default commit message: Pull request
-  title_; enable _Automatically delete head branches_.
-- **Rules → Rulesets:**
-  - branch ruleset for `main`: require a pull request and the CI + `PR title` status checks, block
-    force pushes and deletions; bypass: the repository owner and the release App;
-  - tag ruleset for `v*`: restrict creations, updates and deletions; bypass: the release App.
