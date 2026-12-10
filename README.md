@@ -66,6 +66,9 @@ CI also runs the e2e tests, builds and scans the Docker image (Trivy), and scans
 vulnerable dependencies (npm audit, dependency review, OSV-Scanner) and code issues (CodeQL). Coverage must stay
 at or above the thresholds in `vitest.config.ts`. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
+PR titles must be Conventional Commits too: PRs are squash-merged and release-please turns those commits into
+the changelog and the next version (see [docs/releasing.md](docs/releasing.md)).
+
 To hide bulk formatting commits from `git blame`: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## How it works
