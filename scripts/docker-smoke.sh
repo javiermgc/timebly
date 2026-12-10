@@ -14,7 +14,7 @@ if [ -z "${SKIP_BUILD:-}" ]; then
   # shellcheck disable=SC2086
   docker build ${DOCKER_BUILD_FLAGS:-} -t "$TAG" .
 fi
-docker run -d --name "$NAME" -p "127.0.0.1:$PORT:8080" -v "$VOL:/data" "$TAG" >/dev/null
+docker run -d --name "$NAME" -p "127.0.0.1:$PORT:9889" -v "$VOL:/data" "$TAG" >/dev/null
 
 wait_ok() {
   for _ in $(seq 1 30); do

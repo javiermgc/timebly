@@ -18,17 +18,17 @@ or without Compose:
 ```sh
 docker build -t timebly .
 docker run -d --name timebly --restart unless-stopped \
-  -p 127.0.0.1:8080:8080 -v timebly-data:/data timebly
+  -p 127.0.0.1:9889:9889 -v timebly-data:/data timebly
 ```
 
-The image runs as the unprivileged `node` user, exposes port 8080, keeps its data in the `/data` volume and has
+The image runs as the unprivileged `node` user, exposes port 9889, keeps its data in the `/data` volume and has
 a `HEALTHCHECK` on `/healthz`.
 
 ## Configuration
 
 | Variable        | Default                                   | Meaning                                                                                                    |
 | --------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `PORT`          | `8080`                                    | HTTP port inside the container                                                                             |
+| `PORT`          | `9889`                                    | HTTP port inside the container                                                                             |
 | `HOST`          | `0.0.0.0`                                 | Interface to listen on                                                                                     |
 | `DATABASE_PATH` | `/data/timebly.db`                        | SQLite database file                                                                                       |
 | `LOG_LEVEL`     | `info`                                    | `fatal`, `error`, `warn`, `info`, `debug` or `trace`                                                       |
@@ -56,7 +56,7 @@ timebly.example.com {
 		uri /api/verify?rd=https://auth.example.com/
 		copy_headers Remote-User Remote-Groups
 	}
-	reverse_proxy 127.0.0.1:8080
+	reverse_proxy 127.0.0.1:9889
 }
 ```
 
@@ -81,7 +81,7 @@ server {
         auth_request /internal/auth;
         error_page 401 =302 https://auth.example.com/?rd=$scheme://$http_host$request_uri;
 
-        proxy_pass http://127.0.0.1:8080;
+        proxy_pass http://127.0.0.1:9889;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -91,7 +91,7 @@ server {
     # Live sync: no buffering, long-lived connection.
     location = /api/sync/events {
         auth_request /internal/auth;
-        proxy_pass http://127.0.0.1:8080;
+        proxy_pass http://127.0.0.1:9889;
         proxy_http_version 1.1;
         proxy_set_header Connection "";
         proxy_buffering off;
