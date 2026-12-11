@@ -51,6 +51,9 @@ export interface Settings {
   reviewHour: number;
   notifyBoxStart: boolean;
   theme: 'dark' | 'light';
+  /** 1 = Monday, 0 = Sunday. */
+  weekStart: 0 | 1;
+  timeFormat: '24h' | '12h';
 }
 export type SettingsKey = keyof Settings;
 
@@ -63,6 +66,8 @@ export const DEFAULT_SETTINGS: Settings = {
   reviewHour: 21,
   notifyBoxStart: true,
   theme: 'dark',
+  weekStart: 1,
+  timeFormat: '24h',
 };
 
 export interface SettingsRecord {

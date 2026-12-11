@@ -31,6 +31,26 @@ describe('SettingsBody', () => {
     expect(applied(onChange, DEFAULT_SETTINGS).theme).toBe('light');
   });
 
+  it('picks the first day of the week and the time format', () => {
+    const onChange = vi.fn();
+    render(<SettingsBody settings={DEFAULT_SETTINGS} onChange={onChange} onNotify={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Lunes' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Domingo' }));
+    fireEvent.click(screen.getByRole('button', { name: /^12 h/ }));
+    expect(applied(onChange, DEFAULT_SETTINGS)).toMatchObject({ weekStart: 0, timeFormat: '12h' });
+  });
+
+  it('shows hours in the chosen format', () => {
+    render(
+      <SettingsBody
+        settings={{ ...DEFAULT_SETTINGS, timeFormat: '12h' }}
+        onChange={vi.fn()}
+        onNotify={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Cada día a las 9:00 p. m.')).toBeInTheDocument();
+  });
+
   it('offers the CSV export', () => {
     render(<SettingsBody settings={DEFAULT_SETTINGS} onChange={vi.fn()} onNotify={vi.fn()} />);
     expect(screen.getByRole('link', { name: /Exportar mis datos/ })).toHaveAttribute(

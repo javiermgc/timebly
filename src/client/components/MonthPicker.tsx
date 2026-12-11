@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { endOfMonth, format, getDay, startOfMonth } from 'date-fns';
+import { endOfMonth, format, startOfMonth } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { daysBetween, toDate, toIso } from '../../shared/time.ts';
-import { useDays } from '../lib/hooks.ts';
+import { daysBetween, monthOffset, toDate, toIso, weekdayInitials } from '../../shared/time.ts';
+import { useDays, useSettings } from '../lib/hooks.ts';
 
 interface Props {
   selected: string;
@@ -14,9 +14,8 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => {
   const s = format(new Date(2026, i, 1), 'LLL', { locale: es }).replace('.', '');
   return s.charAt(0).toUpperCase() + s.slice(1, 3);
 });
-const WD = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-/** Year ‹ › / month grid / Monday-first day grid with dots on days that have tasks. */
+/** Year ‹ › / month grid / day grid (weeks start on the weekStart setting) with dots on days that have tasks. */
 export function MonthPicker({ selected, today, onSelect }: Props) {
   const sel = toDate(selected);
   const thisYear = toDate(today).getFullYear();
@@ -26,7 +25,8 @@ export function MonthPicker({ selected, today, onSelect }: Props) {
   const from = toIso(startOfMonth(first));
   const to = toIso(endOfMonth(first));
   const days = useDays(from, to);
-  const offset = (getDay(first) + 6) % 7;
+  const { weekStart } = useSettings();
+  const offset = monthOffset(from, weekStart);
   const Y0 = thisYear - 1;
   const Y1 = thisYear + 1;
   const tx = toDate(today);
@@ -69,7 +69,7 @@ export function MonthPicker({ selected, today, onSelect }: Props) {
         ))}
       </div>
       <div className="dgr">
-        {WD.map((w, i) => (
+        {weekdayInitials(weekStart).map((w, i) => (
           <span key={i}>{w}</span>
         ))}
         {Array.from({ length: offset }, (_, i) => (

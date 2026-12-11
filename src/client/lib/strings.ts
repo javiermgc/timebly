@@ -1,5 +1,5 @@
 // All user-facing Spanish copy lives here (copied from the mockup).
-import { dayLabel, formatDuration, hm } from '../../shared/time.ts';
+import { dayLabel, formatDuration, clock } from '../../shared/time.ts';
 
 const lower = (d: string) => dayLabel(d).toLowerCase();
 const tareas = (n: number) => (n === 1 ? 'tarea' : 'tareas');
@@ -22,21 +22,21 @@ export const S = {
   movedToNextDay: (n: number, date: string) =>
     `${n} ${n === 1 ? 'tarea pasa' : 'tareas pasan'} al brain dump del ${lower(date)}`,
   movedToToday: (n: number) => `${n} ${n === 1 ? 'tarea pasa' : 'tareas pasan'} al brain dump de hoy`,
-  boxed: (t: string, start: number) => `«${t}» tiene caja a las ${hm(start)}`,
-  moved: (t: string, start: number, len: number) => `«${t}» · ${hm(start)}–${hm(start + len)}`,
+  boxed: (t: string, start: number) => `«${t}» tiene caja a las ${clock(start)}`,
+  moved: (t: string, start: number, len: number) => `«${t}» · ${clock(start)}–${clock(start + len)}`,
   overlap: (t: string) => `Se solaparía con «${t}».`,
   overlapRevert: (t: string) => `Se solaparía con «${t}». La caja vuelve a su sitio.`,
   overlapRevertTask: (t: string) => `Se solaparía con «${t}». La tarea vuelve a su sitio.`,
-  overlapWith: (t: string, s: number, l: number) => `Se solapa con «${t}» (${hm(s)}–${hm(s + l)}).`,
+  overlapWith: (t: string, s: number, l: number) => `Se solapa con «${t}» (${clock(s)}–${clock(s + l)}).`,
   durationOverlap: (len: number, t: string) => `Con ${formatDuration(len)} se solaparía con «${t}».`,
-  slotBusy: (t: string, s: number, l: number) => `A esa hora ya está «${t}» (${hm(s)}–${hm(s + l)}).`,
-  noRoom: (end: number) => `No cabe antes de las ${hm(end)}.`,
-  outOfRange: (a: number, z: number) => `Elige una hora entre las ${hm(a)} y las ${hm(z)}.`,
+  slotBusy: (t: string, s: number, l: number) => `A esa hora ya está «${t}» (${clock(s)}–${clock(s + l)}).`,
+  noRoom: (end: number) => `No cabe antes de las ${clock(end)}.`,
+  outOfRange: (a: number, z: number) => `Elige una hora entre las ${clock(a)} y las ${clock(z)}.`,
   topLimit: 'Ya tienes 3 prioridades. Quita una primero.',
   rangeOne: (t: string, a: number, z: number) =>
-    `«${t}» queda fuera de ${hm(a)}–${hm(z)} y vuelve al brain dump`,
+    `«${t}» queda fuera de ${clock(a)}–${clock(z)} y vuelve al brain dump`,
   rangeMany: (n: number, a: number, z: number) =>
-    `${n} cajas quedan fuera de ${hm(a)}–${hm(z)} y vuelven al brain dump`,
+    `${n} cajas quedan fuera de ${clock(a)}–${clock(z)} y vuelven al brain dump`,
   notice: {
     overlap: (t: string) => `«${t}» ha perdido su hueco, está en el brain dump`,
     top_limit: (t: string) => `«${t}» se queda sin ★: ya había 3 prioridades`,

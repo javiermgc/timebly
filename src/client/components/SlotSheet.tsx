@@ -1,5 +1,5 @@
 import { findOverlap, freeLength } from '../../shared/schedule.ts';
-import { formatDuration, hm } from '../../shared/time.ts';
+import { formatDuration, clock } from '../../shared/time.ts';
 import { app } from '../lib/app.ts';
 import { useDayTasks, useSettings } from '../lib/hooks.ts';
 import { S } from '../lib/strings.ts';
@@ -31,7 +31,7 @@ export function SlotSheet({ startMin }: { startMin: number }) {
   }
   return (
     <Sheet label="Asignar caja" onClose={close}>
-      <h4>¿Qué va a las {hm(startMin)}?</h4>
+      <h4>¿Qué va a las {clock(startMin)}?</h4>
       <p className="mut">Hueco de hasta {formatDuration(max)}. Elige una tarea del brain dump.</p>
       <div className="pick">
         {unboxed.length ? (

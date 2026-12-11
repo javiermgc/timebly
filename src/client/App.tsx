@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { SheetHost } from './components/SheetHost.tsx';
 import { Toast } from './components/Toast.tsx';
+import { setTimeFormat } from '../shared/time.ts';
 import { useSettings } from './lib/hooks.ts';
 import { GooFilter } from './timeline/GooFilter.tsx';
 import { useIsDesktop } from './lib/layout.ts';
@@ -23,6 +24,8 @@ function useBodyClasses(theme: 'dark' | 'light', desktop: boolean) {
 export function App() {
   const settings = useSettings();
   const desktop = useIsDesktop();
+  // Set during render so every time label below already uses the synced format.
+  setTimeFormat(settings.timeFormat);
   useBodyClasses(settings.theme, desktop);
   return (
     <>

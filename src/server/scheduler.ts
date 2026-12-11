@@ -1,4 +1,4 @@
-import { hm } from '../shared/time.ts';
+import { clock } from '../shared/time.ts';
 import type { Settings, Task } from '../shared/types.ts';
 
 export interface DueNotification {
@@ -51,7 +51,7 @@ export function dueNotifications(
       out.push({
         key: `box:${t.id}:${date}:${t.startMin}`,
         title: `Empieza «${t.title}»`,
-        body: `${hm(t.startMin)}–${hm(t.startMin + t.lengthMin)}`,
+        body: `${clock(t.startMin, settings.timeFormat)}–${clock(t.startMin + t.lengthMin, settings.timeFormat)}`,
       });
     }
   }

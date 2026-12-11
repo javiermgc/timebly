@@ -43,6 +43,8 @@ export const zSettingsFields = z
     reviewHour: z.number().int().min(0).max(23),
     notifyBoxStart: z.boolean(),
     theme: z.enum(['dark', 'light']),
+    weekStart: z.union([z.literal(0), z.literal(1)]),
+    timeFormat: z.enum(['24h', '12h']),
   })
   .partial()
   .strict()

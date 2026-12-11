@@ -56,6 +56,11 @@ describe('dueNotifications', () => {
     ).toHaveLength(0);
   });
 
+  it('uses the 12-hour format when chosen', () => {
+    const [n] = dueNotifications(at, tz, tasks, { ...DEFAULT_SETTINGS, timeFormat: '12h' }, new Set());
+    expect(n?.body.replaceAll('\u00a0', ' ')).toBe('10:00 a. m.–11:00 a. m.');
+  });
+
   it('respects the setting', () => {
     expect(
       dueNotifications(at, tz, tasks, { ...DEFAULT_SETTINGS, notifyBoxStart: false }, new Set()),

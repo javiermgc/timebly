@@ -21,10 +21,43 @@ export const addDays = (date: string, n: number): string => toIso(dfAddDays(toDa
 /** 0 = Sunday … 6 = Saturday. */
 export const weekday = (date: string): number => getDay(toDate(date));
 
+/** Machine-readable 24-hour `HH:MM` (input values, CSV). Use `clock` for text shown to the user. */
 export const hm = (min: number): string => {
   const m = Math.floor(min);
   return `${p2(Math.floor(m / 60))}:${p2(m % 60)}`;
 };
+
+export type TimeFormat = '24h' | '12h';
+export type WeekStart = 0 | 1;
+
+let shownFormat: TimeFormat = '24h';
+/** Sets the format `clock` uses by default; the client follows the synced setting. */
+export const setTimeFormat = (f: TimeFormat): void => {
+  shownFormat = f;
+};
+
+const NB = '\u00a0';
+/** Time and day-half suffix kept apart for narrow gutters: ["1:30", "p. m."], or ["13:30", ""] in 24-hour format. */
+export const clockParts = (min: number, f: TimeFormat = shownFormat): [string, string] => {
+  if (f === '24h') return [hm(min), ''];
+  const m = Math.floor(min);
+  const h = Math.floor(m / 60) % 24;
+  return [`${h % 12 || 12}:${p2(m % 60)}`, h < 12 ? `a.${NB}m.` : `p.${NB}m.`];
+};
+/** A minute of the day as shown to the user: "13:30" or "1:30 p. m." (non-breaking spaces). */
+export const clock = (min: number, f: TimeFormat = shownFormat): string => {
+  const [t, suffix] = clockParts(min, f);
+  return suffix ? `${t}${NB}${suffix}` : t;
+};
+
+/** Weekday initials starting on `start` (0 = Sunday, 1 = Monday). */
+export const weekdayInitials = (start: WeekStart): string[] => {
+  const all = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+  return [...all.slice(start), ...all.slice(0, start)];
+};
+/** Empty cells before day 1 in a month grid whose weeks start on `start`. */
+export const monthOffset = (firstOfMonth: string, start: WeekStart): number =>
+  (weekday(firstOfMonth) - start + 7) % 7;
 export const parseHm = (s: string): number => {
   const [h = '0', m = '0'] = s.split(':');
   return Number(h) * 60 + Number(m);

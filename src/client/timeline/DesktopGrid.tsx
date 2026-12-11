@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { dayBounds, findOverlap, sortedBoxes } from '../../shared/schedule.ts';
-import { hm } from '../../shared/time.ts';
+import { clock, clockParts } from '../../shared/time.ts';
+import { GutterTime } from '../components/GutterTime.tsx';
 import type { Settings, Task } from '../../shared/types.ts';
 import { Check } from '../components/icons.tsx';
 import { app } from '../lib/app.ts';
@@ -79,7 +80,7 @@ function GridBox({
           {t.title}
         </b>
         <small>
-          {hm(pos.startMin)}–{hm(pos.startMin + pos.lengthMin)}
+          {clock(pos.startMin)}–{clock(pos.startMin + pos.lengthMin)}
           {isTop ? ' · ★ Top' : ''}
         </small>
       </div>
@@ -196,7 +197,12 @@ export function DesktopGrid({ date }: { date: string }) {
   for (let i = 0; i < (z - a) / 15; i++) {
     const m = a + i * 15;
     const cls = `sl${i % 4 === 2 ? ' h' : i % 2 ? ' q' : ''}`;
-    const label = i % 4 ? null : <span>{hm(m)}</span>;
+    const label =
+      i % 4 ? null : (
+        <span>
+          <GutterTime min={m} />
+        </span>
+      );
     // A slot under a box (any part of it, the time gutter included) only draws the grid line: no "+ caja".
     slots.push(
       findOverlap(tasks, { startMin: m, lengthMin: 15 }) ? (
@@ -209,7 +215,7 @@ export function DesktopGrid({ date }: { date: string }) {
           type="button"
           className={cls}
           style={{ top: (i * SLOT) / 2 }}
-          aria-label={`Hueco ${hm(m)}`}
+          aria-label={`Hueco ${clock(m)}`}
           onClick={() => openSheet({ kind: 'slot', startMin: m })}
         >
           {label}
@@ -289,13 +295,13 @@ export function DesktopGrid({ date }: { date: string }) {
           <b className="ga" />
         </div>
         <b className="nl" />
-        <span className="ntag">{hm(nowMin)}</span>
+        <span className="ntag">{clockParts(nowMin)[0]}</span>
         {ghost && (
           <div
             className="dghost"
             style={{ top: minToY(ghost[0], a) + 2, height: (ghost[1] / 30) * SLOT - 4 }}
           >
-            {hm(ghost[0])}–{hm(ghost[0] + ghost[1])}
+            {clock(ghost[0])}–{clock(ghost[0] + ghost[1])}
           </div>
         )}
       </div>

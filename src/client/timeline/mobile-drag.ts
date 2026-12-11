@@ -1,5 +1,5 @@
 import { findOverlap } from '../../shared/schedule.ts';
-import { formatDuration, hm } from '../../shared/time.ts';
+import { formatDuration, clock, clockParts } from '../../shared/time.ts';
 import type { Settings, Task } from '../../shared/types.ts';
 
 /** Measured timeline pieces, in timeline coordinates, top to bottom. */
@@ -118,9 +118,17 @@ export function attachLongPress(row: HTMLElement, opts: LongPressOpts): () => vo
     const [a, z] = [s.dayStartHour * 60, s.dayEndHour * 60];
     m.s = Math.max(a, Math.min(z - t.lengthMin, Math.round(yToMin(A, last - m.grab - T) / s.snap) * s.snap));
     m.fly.style.top = `${minToYAnchored(A, m.s)}px`;
-    m.fly.querySelector('.tm')!.textContent = hm(m.s);
+    const [time, suffix] = clockParts(m.s);
+    const tm = m.fly.querySelector('.tm')!;
+    tm.textContent = time;
+    if (suffix) {
+      const small = document.createElement('small');
+      small.className = 'ampm';
+      small.textContent = suffix;
+      tm.append(small);
+    }
     m.fly.querySelector('small')!.textContent =
-      `${hm(m.s)}–${hm(m.s + t.lengthMin)} · ${formatDuration(t.lengthMin)}`;
+      `${clock(m.s)}–${clock(m.s + t.lengthMin)} · ${formatDuration(t.lengthMin)}`;
     m.hit = findOverlap(opts.getTasks(), { id: t.id, startMin: m.s, lengthMin: t.lengthMin });
     m.fly.classList.toggle('bad', !!m.hit);
   };
