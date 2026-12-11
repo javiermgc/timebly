@@ -19,11 +19,22 @@ const readTlv = (): TimelineView => {
   }
 };
 
+const TOP_KEY = 'timebly.top3Collapsed';
+const readTopCollapsed = (): boolean => {
+  try {
+    return localStorage.getItem(TOP_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
 interface UiState {
   selected: string;
   sheet: SheetState | null;
   tab: Tab;
   timelineView: TimelineView;
+  /** Mobile "Hoy" view: the Top 3 shows as a one-line summary. Per device, not synced. */
+  topCollapsed: boolean;
   /** Bumped to ask the brain dump input to take focus. */
   focusAdd: number;
   selectDay: (date: string) => void;
@@ -31,6 +42,7 @@ interface UiState {
   closeSheet: () => void;
   setTab: (t: Tab) => void;
   setTimelineView: (v: TimelineView) => void;
+  setTopCollapsed: (collapsed: boolean) => void;
   requestAddFocus: () => void;
 }
 
@@ -39,6 +51,7 @@ export const useUi = create<UiState>((set) => ({
   sheet: null,
   tab: 'hoy',
   timelineView: typeof localStorage === 'undefined' ? 'extended' : readTlv(),
+  topCollapsed: typeof localStorage === 'undefined' ? false : readTopCollapsed(),
   focusAdd: 0,
   selectDay: (selected) => set({ selected, sheet: null }),
   openSheet: (sheet) => set({ sheet }),
@@ -51,6 +64,14 @@ export const useUi = create<UiState>((set) => ({
       /* storage unavailable */
     }
     set({ timelineView });
+  },
+  setTopCollapsed: (topCollapsed) => {
+    try {
+      localStorage.setItem(TOP_KEY, topCollapsed ? '1' : '0');
+    } catch {
+      /* storage unavailable */
+    }
+    set({ topCollapsed });
   },
   requestAddFocus: () => set((s) => ({ focusAdd: s.focusAdd + 1 })),
 }));
