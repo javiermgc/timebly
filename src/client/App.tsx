@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { BoxCues } from './components/BoxCues.tsx';
 import { SheetHost } from './components/SheetHost.tsx';
 import { Toast } from './components/Toast.tsx';
 import { useSettings } from './lib/hooks.ts';
@@ -30,6 +31,7 @@ export function App() {
       <SheetHost />
       <Toast />
       <GooFilter />
+      <BoxCues />
     </>
   );
 }

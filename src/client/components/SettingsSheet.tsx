@@ -1,6 +1,7 @@
 import { formatDuration } from '../../shared/time.ts';
 import { PALETTE, type Settings } from '../../shared/types.ts';
 import { app, db } from '../lib/app.ts';
+import { canVibrate, unlockAudio, useFeedbackPrefs } from '../lib/feedback.ts';
 import { disablePush, enablePush } from '../lib/push.ts';
 import { S } from '../lib/strings.ts';
 import { showToast } from '../lib/toast.ts';
@@ -85,6 +86,33 @@ function Choice<T extends string | number>({
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Sound and vibration: stored on this device only. Vibration is hidden where the browser can't vibrate. */
+function FeedbackGroup() {
+  const { sound, vibration, set } = useFeedbackPrefs();
+  return (
+    <div className="sgrp">
+      <div className="sgt">Sonido y vibración</div>
+      <Toggle
+        label="Sonidos"
+        sub="Al completar, empezar o soltar una caja y en errores"
+        on={sound}
+        onChange={(on) => {
+          set({ sound: on });
+          if (on) unlockAudio();
+        }}
+      />
+      {canVibrate() && (
+        <Toggle
+          label="Vibración"
+          sub="Una vibración corta en los mismos momentos"
+          on={vibration}
+          onChange={(on) => set({ vibration: on })}
+        />
+      )}
     </div>
   );
 }
@@ -183,6 +211,7 @@ export function SettingsBody({
           onChange={(on) => onNotify('notifyBoxStart', on)}
         />
       </div>
+      <FeedbackGroup />
       <div className="sgrp">
         <div className="sgt">Datos</div>
         <a className="srow" href="/api/export.csv" download="timebly.csv">
