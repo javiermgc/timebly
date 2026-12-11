@@ -31,7 +31,7 @@ test('export downloads the CSV', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajustes' }).first().click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('link', { name: /Exportar mis datos/ }).click(),
+    page.getByRole('link', { name: /Exportar en CSV/ }).click(),
   ]);
   expect(download.suggestedFilename()).toBe('timebly.csv');
   const text = await readFile(await download.path(), 'utf8');

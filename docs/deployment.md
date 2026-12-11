@@ -130,6 +130,13 @@ docker run --rm -v timebly-data:/data -v "$PWD":/backup keinos/sqlite3 \
 Or stop the container and copy the volume's files (`timebly.db`, plus `timebly.db-wal` if present). To restore,
 stop Timebly, put the file back as `/data/timebly.db` (and remove any stale `-wal`/`-shm` files), and start it.
 
+Without shell access, use the app: **Settings → Export my data** downloads a full JSON backup (every task,
+including discarded ones, with its sync clocks, plus the settings), and **Settings → Import data** restores it,
+also onto a fresh server. Before applying anything the import asks what to do with tasks that already exist:
+**merge** (field by field, the most recent change wins, as sync does) or **skip** (only add new tasks). The same
+data is served at `GET /api/export.json`; `GET /api/export.csv` stays as a spreadsheet-friendly export and cannot
+be imported.
+
 Each device also keeps a full local copy of your tasks; unsynced changes on a device are only lost if that
 browser's site data is wiped before it reconnects.
 

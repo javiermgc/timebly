@@ -251,6 +251,25 @@ body.app.lt {
   border-radius: 50%;
   background: var(--c);
 }
+.imerr {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--coral) 16%, transparent);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sheet .okmsg + .cta {
+  margin-top: 16px;
+}
+.sheet .cta + .ghost,
+.sheet .sgrp + .ghost {
+  margin-top: 12px;
+}
+.srow:disabled {
+  opacity: 0.6;
+}
 .srow .chev {
   font-size: 22px;
   color: var(--mut);
