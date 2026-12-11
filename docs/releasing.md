@@ -13,6 +13,20 @@ Versions are cut by [release-please](https://github.com/googleapis/release-pleas
 3. Merging the Release PR creates the `vX.Y.Z` tag and the GitHub Release with the same changelog.
    Normal merges never publish anything.
 
+## Docker images
+
+The same workflow publishes `ghcr.io/javiermgc/timebly` for `linux/amd64` and `linux/arm64`:
+
+| When                                | Built from            | Tags                          |
+| ----------------------------------- | --------------------- | ----------------------------- |
+| The Release PR is opened or updated | the Release PR branch | `edge`                        |
+| The Release PR is merged            | the new `vX.Y.Z` tag  | `X.Y.Z`, `X.Y`, `X`, `latest` |
+
+So `edge` is exactly what the next release will contain, and you can try it before merging the
+Release PR (`docker pull ghcr.io/javiermgc/timebly:edge`). Each architecture is built on a native
+GitHub runner (no emulation), smoke-tested with `scripts/docker-smoke.sh` and scanned with Trivy
+before it is pushed by digest; a final job combines both digests into one multi-arch index and tags it.
+
 Version bumps follow the commit types since the last release: `fix:` and `perf:` → patch, `feat:` →
 minor, `!` or a `BREAKING CHANGE:` footer → major. `build`, `chore`, `ci`, `docs`, `refactor`,
 `style` and `test` commits don't trigger a release on their own and are left out of the changelog.
