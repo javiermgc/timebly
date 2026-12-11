@@ -33,3 +33,25 @@ minor, `!` or a `BREAKING CHANGE:` footer → major. `build`, `chore`, `ci`, `do
 
 Configuration: `release-please-config.json` (changelog sections, `bootstrap-sha` = the last commit
 before automated releases) and `.release-please-manifest.json` (the current version).
+
+## Supply chain
+
+- **Immutable versions.** Before building and again before tagging, the workflow checks that
+  `X.Y.Z` is not on GHCR yet (`scripts/check-image-tag-free.sh`) and fails instead of overwriting it.
+  `X.Y`, `X`, `latest` and `edge` move on purpose.
+- **Provenance and SBOM.** Each architecture is pushed with BuildKit provenance (`mode=max`) and an
+  SPDX SBOM attached to the image. To read them:
+
+  ```bash
+  docker buildx imagetools inspect ghcr.io/javiermgc/timebly:X.Y.Z --format '{{json .SBOM}}'
+  ```
+
+- **Attestation.** The multi-arch index gets a signed GitHub build provenance attestation, also pushed
+  to GHCR. Verify a version before deploying it:
+
+  ```bash
+  gh attestation verify oci://ghcr.io/javiermgc/timebly:X.Y.Z --owner javiermgc
+  ```
+
+- **Release assets.** Every GitHub Release gets the SBOM of each architecture
+  (`timebly-X.Y.Z-linux-amd64.spdx.json`, `timebly-X.Y.Z-linux-arm64.spdx.json`).
