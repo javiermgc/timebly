@@ -2,8 +2,11 @@
 # so do not publish this port to the internet; let the proxy handle access.
 services:
   timebly:
-    build: .
-    # image: ghcr.io/<you>/timebly:latest
+    # Published multi-arch image (linux/amd64, linux/arm64). `1` follows the latest
+    # 1.x release; pin an exact version (e.g. `1.1.0`) to upgrade only on purpose.
+    image: ghcr.io/javiermgc/timebly:1
+    # To build from this checkout instead, comment out `image:` and uncomment:
+    # build: .
     restart: unless-stopped
     ports:
       - '127.0.0.1:9889:9889'
