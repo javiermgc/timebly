@@ -1,6 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import pkg from '../../package.json' with { type: 'json' };
 import { MOCK_DAY, open, seed } from './helpers.ts';
+
+// Read the version from package.json so release-please bumps don't break these checks.
+const versionLabel = `Timebly ${pkg.version}`;
 
 test.beforeEach(async ({ request }) => {
   await seed(request, MOCK_DAY);
@@ -36,7 +40,7 @@ test('export downloads the CSV', async ({ page }) => {
   expect(download.suggestedFilename()).toBe('timebly.csv');
   const text = await readFile(await download.path(), 'utf8');
   expect(text.split('\r\n')[0]).toBe('date,title,start,end,duration_min,done,top,carried');
-  await expect(page.getByRole('dialog')).toContainText(/Timebly 1\.0\.0/);
+  await expect(page.getByRole('dialog')).toContainText(versionLabel);
 });
 
 test('settings scroll inside the sheet with the header pinned', async ({ page, isMobile }) => {
@@ -46,7 +50,7 @@ test('settings scroll inside the sheet with the header pinned', async ({ page, i
   const sheet = page.getByRole('dialog');
   const scroller = sheet.locator('.shsc');
   const close = sheet.getByRole('button', { name: 'Cerrar' });
-  const version = sheet.getByText(/Timebly 1\.0\.0/);
+  const version = sheet.getByText(versionLabel);
   await expect(close).toBeInViewport();
   await expect(version).not.toBeInViewport();
   // Vaul turns touch scrolling off on the drawer, so the scroller has to allow it again.
