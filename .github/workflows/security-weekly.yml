@@ -23,29 +23,58 @@ jobs:
           GITLEAKS_CONFIG: .gitleaks.toml
 
   image:
-    name: Docker image CVEs
+    # Scans the published `latest` image, i.e. what deployments actually run, so CVEs
+    # fixed upstream after a release show up even when nothing has been merged.
+    name: Published image CVEs (${{ matrix.arch }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
     permissions:
       contents: read
+      packages: read # pull the image while the GHCR package is still private
       security-events: write
+    env:
+      IMAGE: ghcr.io/javiermgc/timebly:latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build -t timebly:weekly .
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check that a release has been published
+        id: published
+        run: |
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$IMAGE is not published yet; skipping the scan."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Scan the published image
+        if: steps.published.outputs.found == 'true'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          # Pull straight from the registry, for the architecture of this matrix entry.
+          TRIVY_IMAGE_SRC: remote
+          TRIVY_PLATFORM: linux/${{ matrix.arch }}
         with:
           scan-type: image
-          image-ref: timebly:weekly
+          image-ref: ${{ env.IMAGE }}
           severity: MEDIUM,HIGH,CRITICAL
           ignore-unfixed: true
           format: sarif
           output: trivy-image.sarif
           trivyignores: .trivyignore
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - if: steps.published.outputs.found == 'true'
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: trivy-image.sarif
-          category: trivy-image
+          category: trivy-image-${{ matrix.arch }}
 
   scorecard:
     name: OpenSSF Scorecard
