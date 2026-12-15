@@ -9,20 +9,57 @@ one SQLite file under `/data`.
 
 ## Run
 
+Releases are published as a multi-arch image (`linux/amd64`, `linux/arm64`, so a Raspberry Pi 4/5 works too) at
+`ghcr.io/javiermgc/timebly`. With the example [`docker-compose.yml`](../docker-compose.yml):
+
 ```sh
-docker compose up -d --build
+docker compose up -d
 ```
 
 or without Compose:
+
+```sh
+docker run -d --name timebly --restart unless-stopped \
+  -p 127.0.0.1:9889:9889 -v timebly-data:/data ghcr.io/javiermgc/timebly:1
+```
+
+The image runs as the unprivileged `node` user, exposes port 9889, keeps its data in the `/data` volume and has
+a `HEALTHCHECK` on `/healthz`.
+
+### Choosing a version
+
+| Tag      | Follows                                                                             |
+| -------- | ----------------------------------------------------------------------------------- |
+| `X.Y.Z`  | Exactly that release. Never overwritten.                                            |
+| `X.Y`    | The latest patch of `X.Y` (bug fixes only).                                         |
+| `X`      | The latest `X.*` release (new features, no breaking changes). The example uses `1`. |
+| `latest` | The newest release, including a future major version.                               |
+| `edge`   | The pending release, for trying it before it is cut. Not meant for daily use.       |
+
+Pin `X.Y.Z` if you want to upgrade only on purpose. Release notes are on the
+[GitHub Releases](https://github.com/javiermgc/timebly/releases) page.
+
+### Verifying the image
+
+Every release carries a signed build provenance attestation. With the [GitHub CLI](https://cli.github.com/):
+
+```sh
+gh attestation verify oci://ghcr.io/javiermgc/timebly:1.1.0 --owner javiermgc
+```
+
+It proves the image was built by this repository's release workflow from the tagged commit. See
+[releasing.md](releasing.md#supply-chain) for the SBOM.
+
+### Building from source
+
+To run your own changes, uncomment `build: .` in `docker-compose.yml` (and comment out `image:`), then
+`docker compose up -d --build`. Without Compose:
 
 ```sh
 docker build -t timebly .
 docker run -d --name timebly --restart unless-stopped \
   -p 127.0.0.1:9889:9889 -v timebly-data:/data timebly
 ```
-
-The image runs as the unprivileged `node` user, exposes port 9889, keeps its data in the `/data` volume and has
-a `HEALTHCHECK` on `/healthz`.
 
 ## Configuration
 
@@ -136,8 +173,20 @@ browser's site data is wiped before it reconnects.
 ## Upgrades
 
 ```sh
-git pull && docker compose up -d --build
+docker compose pull && docker compose up -d
 ```
 
-Database migrations run automatically on start. Open apps show "Nueva versión disponible · Actualizar" once the
-new version is deployed; tapping it reloads into the new version.
+With a moving tag (`1`, `1.1`, `latest`) this fetches the newest matching release; with a pinned `X.Y.Z`, change
+the tag in `docker-compose.yml` first. Database migrations run automatically on start. Open apps show "Nueva
+versión disponible · Actualizar" once the new version is deployed; tapping it reloads into the new version.
+
+When building from source: `git pull && docker compose up -d --build`.
+
+### Rolling back
+
+Take a backup before upgrading (see above). To go back, pin the previous version in `docker-compose.yml`
+(e.g. `image: ghcr.io/javiermgc/timebly:1.0.0`) and run `docker compose up -d`.
+
+Migrations only move forward: an older version does not undo them and may not work with a database that a newer
+one has already migrated. If the upgrade changed the database, stop Timebly, restore the backup taken before upgrading and then start the
+older version.

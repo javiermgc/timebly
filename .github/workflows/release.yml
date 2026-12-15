@@ -32,9 +32,8 @@ env:
 jobs:
   release-please:
     name: Release PR
-    # Skipped until the release GitHub App is configured (see docs/releasing.md).
-    if: vars.RELEASE_APP_CLIENT_ID != ''
     runs-on: ubuntu-latest
+    environment: release
     permissions: {}
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
@@ -44,6 +43,8 @@ jobs:
     steps:
       # A GitHub App token (not GITHUB_TOKEN) so the Release PR triggers CI.
       - name: Get a release token
+        # Environment variables become available when the job starts.
+        if: vars.RELEASE_APP_CLIENT_ID != ''
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -52,6 +53,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Run release-please
+        if: steps.app-token.outcome == 'success'
         id: release
         uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
         with:

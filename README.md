@@ -1,5 +1,6 @@
 # Timebly
 
+[![Release](https://img.shields.io/github/v/release/javiermgc/timebly?sort=semver)](https://github.com/javiermgc/timebly/releases)
 [![CI](https://github.com/javiermgc/timebly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/javiermgc/timebly/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/javiermgc/timebly/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/javiermgc/timebly/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/javiermgc/timebly/badge)](https://scorecard.dev/viewer/?uri=github.com/javiermgc/timebly)
@@ -21,8 +22,8 @@ say so; nothing moves by itself.
 ## Quick start (Docker)
 
 ```sh
-docker compose up -d --build
-# → http://127.0.0.1:9889  (data in the `timebly-data` volume)
+docker compose up -d
+# → http://127.0.0.1:9889  (image ghcr.io/javiermgc/timebly:1, data in the `timebly-data` volume)
 ```
 
 Put it behind your reverse proxy with HTTPS before using it from a phone: the PWA install and the service
@@ -68,6 +69,8 @@ at or above the thresholds in `vitest.config.ts`. See [SECURITY.md](SECURITY.md)
 
 PR titles must be Conventional Commits too: PRs are squash-merged and release-please turns those commits into
 the changelog and the next version (see [docs/releasing.md](docs/releasing.md)).
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how a change gets in.
 
 To hide bulk formatting commits from `git blame`: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
